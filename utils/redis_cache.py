@@ -1,155 +1,87 @@
-"""
-Redis Cache Module
-Handles caching of prediction results using Redis for faster repeated lookups.
-"""
+"""Optional Redis. No images, filenames, user identifiers or unkeyed hashes."""
 
+import hmac
 import json
-import hashlib
-import logging
+import time
 
-logger = logging.getLogger(__name__)
+from redis.exceptions import RedisError
+
+from config import ARTIFACTS, CNN_DIGESTS, REFITS, SIGLIP_VISION
+from utils.model_loader import PROMPTS_SHA
+from utils.transfer import HEAD_SHA, PLUS_SHA, SIG_TEXT_SHA
 
 
 class RedisCache:
-    """
-    Provides Redis-based caching for prediction results.
-    Gracefully degrades if Redis is unavailable.
-    
-    Attributes:
-        client: Redis client instance (or None if unavailable).
-        ttl (int): Time-to-live for cache entries in seconds.
-        is_available (bool): Whether Redis connection is active.
-    """
-
-    def __init__(self, host: str = 'localhost', port: int = 6379,
-                 db: int = 0, password: str = None, ttl: int = 3600):
-        """
-        Constructor — attempts Redis connection with graceful fallback.
-        
-        Args:
-            host (str): Redis server hostname.
-            port (int): Redis server port.
-            db (int): Redis database index.
-            password (str): Redis password (optional).
-            ttl (int): Cache entry time-to-live in seconds.
-        """
+    def __init__(self, url, secret):
         self.client = None
-        self.ttl = ttl
-        self.is_available = False
+        self.retry_at = 0
+        if url and secret and len(secret) >= 32:
+            try:
+                import redis
+                from redis.backoff import NoBackoff
+                from redis.retry import Retry
 
-        try:
-            import redis
-            self.client = redis.Redis(
-                host=host,
-                port=port,
-                db=db,
-                password=password,
-                decode_responses=True,
-                socket_timeout=3,
-                socket_connect_timeout=3,
-            )
-            # Test connection
-            self.client.ping()
-            self.is_available = True
-            logger.info("Redis connected at %s:%d (db=%d).", host, port, db)
-        except ImportError:
-            logger.warning("Redis package not installed. Caching disabled.")
-        except Exception as e:
-            logger.warning("Redis unavailable (%s). Caching disabled.", str(e))
+                self.secret = secret.encode()
+                self.client = redis.Redis.from_url(
+                    url,
+                    socket_timeout=0.1,
+                    socket_connect_timeout=0.1,
+                    retry=Retry(NoBackoff(), 0),
+                    max_connections=4,
+                )
+            except (ImportError, ValueError):
+                self.client = None
 
-    @staticmethod
-    def _generate_key(image_bytes: bytes, model_key: str) -> str:
-        """
-        Generate a unique cache key from image content and model selection.
-        
-        Args:
-            image_bytes (bytes): Raw bytes of the uploaded image.
-            model_key (str): Model identifier string.
-        
-        Returns:
-            str: SHA256-based cache key.
-        """
-        hasher = hashlib.sha256()
-        hasher.update(image_bytes)
-        hasher.update(model_key.encode('utf-8'))
-        return f"food_pred:{hasher.hexdigest()}"
+    @property
+    def state(self):
+        if self.client is None:
+            return "disabled"
+        return "backoff" if self.retry_at > time.monotonic() else "enabled"
 
-    def get(self, image_bytes: bytes, model_key: str) -> dict | None:
-        """
-        Retrieve cached prediction result.
-        
-        Args:
-            image_bytes (bytes): Raw image bytes.
-            model_key (str): Model key used for prediction.
-        
-        Returns:
-            dict or None: Cached prediction result, or None if not found.
-        """
-        if not self.is_available:
+    def key(self, image, model, mime):
+        if self.state != "enabled":
             return None
+        if model == "plus":
+            digest_id = f"{PLUS_SHA}:{SIG_TEXT_SHA}:{SIGLIP_VISION[1]}"
+        elif model in REFITS:
+            key, _, head = REFITS[model]
+            digest_id = f"{head}:{CNN_DIGESTS[key]}"
+        elif model == "foodvision":
+            digest_id = HEAD_SHA
+        else:
+            digest_id = CNN_DIGESTS.get(model, ARTIFACTS[model][1])
+        version = f"v7:{mime}:{model}:{digest_id}:{ARTIFACTS['clip'][1]}:{PROMPTS_SHA}"
+        digest = hmac.new(self.secret, version.encode(), "sha256")
+        digest.update(image)
+        return "fv:" + digest.hexdigest()
 
-        try:
-            cache_key = self._generate_key(image_bytes, model_key)
-            cached = self.client.get(cache_key)
-            if cached:
-                logger.info("Cache HIT for key: %s", cache_key[:20])
-                return json.loads(cached)
-            logger.info("Cache MISS for key: %s", cache_key[:20])
-            return None
-        except Exception as e:
-            logger.warning("Cache read error: %s", str(e))
-            return None
+    def get(self, key):
+        if key and self.state == "enabled":
+            try:
+                data = self.client.get(key)
+                if data and len(data) <= 1024:
+                    tag, payload = data[:32], data[32:]
+                    if hmac.compare_digest(
+                        tag, hmac.digest(self.secret, key.encode() + payload, "sha256")
+                    ):
+                        return json.loads(payload)
+            except (RedisError, OSError, ValueError, TypeError):
+                self.retry_at = time.monotonic() + 30
+        return None
 
-    def set(self, image_bytes: bytes, model_key: str, result: dict) -> bool:
-        """
-        Store prediction result in cache.
-        
-        Args:
-            image_bytes (bytes): Raw image bytes.
-            model_key (str): Model key used for prediction.
-            result (dict): Prediction result to cache.
-        
-        Returns:
-            bool: True if successfully cached, False otherwise.
-        """
-        if not self.is_available:
-            return False
-
-        try:
-            cache_key = self._generate_key(image_bytes, model_key)
-            self.client.setex(cache_key, self.ttl, json.dumps(result))
-            logger.info("Cache SET for key: %s (TTL=%ds)", cache_key[:20], self.ttl)
-            return True
-        except Exception as e:
-            logger.warning("Cache write error: %s", str(e))
-            return False
-
-    def flush(self) -> bool:
-        """
-        Clear all cached predictions.
-        
-        Returns:
-            bool: True if flushed, False on error.
-        """
-        if not self.is_available:
-            return False
-
-        try:
-            self.client.flushdb()
-            logger.info("Redis cache flushed.")
-            return True
-        except Exception as e:
-            logger.warning("Cache flush error: %s", str(e))
-            return False
-
-    def get_status(self) -> dict:
-        """
-        Get Redis connection status info.
-        
-        Returns:
-            dict: Connection status details.
-        """
-        return {
-            'connected': self.is_available,
-            'ttl_seconds': self.ttl,
-        }
+    def put(self, key, result):
+        if key and self.state == "enabled":
+            try:
+                payload = json.dumps(
+                    {
+                        "decision": result["decision"],
+                        "alternatives": [
+                            {"food": item["food"], "confidence": item["confidence"]}
+                            for item in result["alternatives"]
+                        ],
+                    }
+                ).encode()
+                tag = hmac.digest(self.secret, key.encode() + payload, "sha256")
+                self.client.setex(key, 300, tag + payload)
+            except (RedisError, OSError, ValueError, TypeError):
+                self.retry_at = time.monotonic() + 30

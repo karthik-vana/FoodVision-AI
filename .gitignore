@@ -51,3 +51,12 @@ static/uploads/*
 # ─── Misc ─────────────────────────────────────
 *.zip
 *.tar.gz
+
+*.onnx
+!data/cnn/*.onnx
+node_modules/
+test-results/
+playwright-report/
+*.part
+.cache/
+.ruff_cache/

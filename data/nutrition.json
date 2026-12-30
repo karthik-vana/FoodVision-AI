@@ -1,580 +1,1080 @@
 {
-    "apple_pie": {
-        "calories_kcl": 237,
-        "carbs_g": 34.0,
-        "protein_g": 2.0,
-        "fat_g": 11.0,
-        "fiber_g": 1.6,
-        "sugar_g": 15.2,
-        "vitamins": {
-            "vitamin_a_mg": 0.018,
-            "vitamin_c_mg": 1.6
-        },
-        "minerals": {
-            "calcium_mg": 11,
-            "iron_mg": 0.5,
-            "potassium_mg": 65
-        }
+  "apple_pie": {
+    "per_100g": {
+      "calories_kcal": 265.0,
+      "protein_g": 2.4,
+      "carbs_g": 37.1,
+      "fat_g": 12.5,
+      "calcium_mg": 7.0,
+      "iron_mg": 1.12,
+      "potassium_mg": 79.0,
+      "vitamin_a_ug_rae": 11.0,
+      "vitamin_c_mg": 1.7
     },
-    "Baked Potato": {
-        "calories_kcl": 161,
-        "carbs_g": 36.6,
-        "protein_g": 4.3,
-        "fat_g": 0.2,
-        "fiber_g": 3.8,
-        "sugar_g": 2.0,
-        "vitamins": {
-            "vitamin_a_mg": 0.001,
-            "vitamin_c_mg": 16.6
-        },
-        "minerals": {
-            "calcium_mg": 26,
-            "iron_mg": 1.9,
-            "potassium_mg": 926
-        }
+    "ingredients": [
+      {
+        "fdc_id": 175012,
+        "name": "Pie, apple, prepared from recipe",
+        "grams": 100
+      }
+    ]
+  },
+  "baked_potato": {
+    "per_100g": {
+      "calories_kcal": 93.0,
+      "protein_g": 2.5,
+      "carbs_g": 21.15,
+      "fat_g": 0.13,
+      "fiber_g": 2.2,
+      "sugar_g": 1.18,
+      "calcium_mg": 15.0,
+      "iron_mg": 1.08,
+      "potassium_mg": 535.0,
+      "vitamin_a_ug_rae": 1.0,
+      "vitamin_c_mg": 9.6
     },
-    "burger": {
-        "calories_kcl": 354,
-        "carbs_g": 29.0,
-        "protein_g": 20.0,
-        "fat_g": 17.0,
-        "fiber_g": 1.3,
-        "sugar_g": 5.0,
-        "vitamins": {
-            "vitamin_a_mg": 0.048,
-            "vitamin_c_mg": 1.0
-        },
-        "minerals": {
-            "calcium_mg": 126,
-            "iron_mg": 3.2,
-            "potassium_mg": 230
-        }
+    "ingredients": [
+      {
+        "fdc_id": 170093,
+        "name": "Potatoes, baked, flesh and skin, without salt",
+        "grams": 100
+      }
+    ]
+  },
+  "burger": {
+    "per_100g": {
+      "calories_kcal": 263.0,
+      "protein_g": 13.3,
+      "carbs_g": 29.57,
+      "fat_g": 10.18,
+      "fiber_g": 1.8,
+      "sugar_g": 5.95,
+      "calcium_mg": 116.0,
+      "iron_mg": 2.87,
+      "potassium_mg": 197.0,
+      "vitamin_a_ug_rae": 3.0,
+      "vitamin_c_mg": 0.3
     },
-    "butter_naan": {
-        "calories_kcl": 320,
-        "carbs_g": 48.0,
-        "protein_g": 9.0,
-        "fat_g": 10.0,
-        "fiber_g": 2.0,
-        "sugar_g": 3.5,
-        "vitamins": {
-            "vitamin_a_mg": 0.03,
-            "vitamin_c_mg": 0.0
-        },
-        "minerals": {
-            "calcium_mg": 50,
-            "iron_mg": 2.8,
-            "potassium_mg": 80
-        }
+    "ingredients": [
+      {
+        "fdc_id": 170694,
+        "name": "Fast foods, hamburger; single, regular patty; with condiments",
+        "grams": 100
+      }
+    ]
+  },
+  "butter_naan": {
+    "per_100g": {
+      "calories_kcal": 312.3,
+      "protein_g": 9.181,
+      "carbs_g": 47.912,
+      "fat_g": 9.423,
+      "fiber_g": 2.09,
+      "sugar_g": 3.376,
+      "calcium_mg": 81.0,
+      "iron_mg": 3.089,
+      "potassium_mg": 119.95
     },
-    "chai": {
-        "calories_kcl": 120,
-        "carbs_g": 18.0,
-        "protein_g": 3.4,
-        "fat_g": 3.6,
-        "fiber_g": 0.0,
-        "sugar_g": 16.0,
-        "vitamins": {
-            "vitamin_a_mg": 0.034,
-            "vitamin_c_mg": 0.0
-        },
-        "minerals": {
-            "calcium_mg": 120,
-            "iron_mg": 0.2,
-            "potassium_mg": 160
-        }
+    "ingredients": [
+      {
+        "fdc_id": 171845,
+        "name": "Bread, naan, plain, commercially prepared, refrigerated",
+        "grams": 95
+      },
+      {
+        "fdc_id": 173410,
+        "name": "Butter, salted",
+        "grams": 5
+      }
+    ]
+  },
+  "chai": {
+    "per_100g": {
+      "calories_kcal": 48.16,
+      "protein_g": 1.26,
+      "carbs_g": 8.081,
+      "fat_g": 1.3,
+      "fiber_g": 0.0,
+      "sugar_g": 8.008,
+      "calcium_mg": 45.26,
+      "iron_mg": 0.026,
+      "potassium_mg": 72.9,
+      "vitamin_a_ug_rae": 18.4,
+      "vitamin_c_mg": 0.0
     },
-    "chapati": {
-        "calories_kcl": 104,
-        "carbs_g": 18.3,
-        "protein_g": 3.6,
-        "fat_g": 2.5,
-        "fiber_g": 2.0,
-        "sugar_g": 0.5,
-        "vitamins": {
-            "vitamin_a_mg": 0.0,
-            "vitamin_c_mg": 0.0
-        },
-        "minerals": {
-            "calcium_mg": 10,
-            "iron_mg": 1.0,
-            "potassium_mg": 62
-        }
+    "ingredients": [
+      {
+        "fdc_id": 173227,
+        "name": "Beverages, tea, black, brewed, prepared with tap water",
+        "grams": 54
+      },
+      {
+        "fdc_id": 171265,
+        "name": "Milk, whole, 3.25% milkfat, with added vitamin D",
+        "grams": 40
+      },
+      {
+        "fdc_id": 169655,
+        "name": "Sugars, granulated",
+        "grams": 6
+      }
+    ]
+  },
+  "chapati": {
+    "per_100g": {
+      "calories_kcal": 297.0,
+      "protein_g": 11.25,
+      "carbs_g": 46.36,
+      "fat_g": 7.45,
+      "fiber_g": 4.9,
+      "sugar_g": 2.72,
+      "calcium_mg": 93.0,
+      "iron_mg": 3.01,
+      "potassium_mg": 266.0
     },
-    "cheesecake": {
-        "calories_kcl": 321,
-        "carbs_g": 25.5,
-        "protein_g": 5.5,
-        "fat_g": 22.5,
-        "fiber_g": 0.3,
-        "sugar_g": 18.0,
-        "vitamins": {
-            "vitamin_a_mg": 0.14,
-            "vitamin_c_mg": 0.6
-        },
-        "minerals": {
-            "calcium_mg": 57,
-            "iron_mg": 0.7,
-            "potassium_mg": 97
-        }
+    "ingredients": [
+      {
+        "fdc_id": 171844,
+        "name": "Bread, chapati or roti, plain, commercially prepared",
+        "grams": 100
+      }
+    ]
+  },
+  "cheesecake": {
+    "per_100g": {
+      "calories_kcal": 321.0,
+      "protein_g": 5.5,
+      "carbs_g": 25.5,
+      "fat_g": 22.5,
+      "fiber_g": 0.4,
+      "sugar_g": 21.8,
+      "calcium_mg": 51.0,
+      "iron_mg": 0.63,
+      "potassium_mg": 90.0,
+      "vitamin_a_ug_rae": 159.0,
+      "vitamin_c_mg": 0.4
     },
-    "chiken_curry": {
-        "calories_kcl": 243,
-        "carbs_g": 7.0,
-        "protein_g": 18.0,
-        "fat_g": 15.0,
-        "fiber_g": 1.2,
-        "sugar_g": 2.5,
-        "vitamins": {
-            "vitamin_a_mg": 0.065,
-            "vitamin_c_mg": 4.0
-        },
-        "minerals": {
-            "calcium_mg": 30,
-            "iron_mg": 1.5,
-            "potassium_mg": 300
-        }
+    "ingredients": [
+      {
+        "fdc_id": 172711,
+        "name": "Cake, cheesecake, commercially prepared",
+        "grams": 100
+      }
+    ]
+  },
+  "chicken_curry": {
+    "per_100g": {
+      "calories_kcal": 136.0,
+      "protein_g": 14.787,
+      "carbs_g": 2.598,
+      "fat_g": 7.146,
+      "fiber_g": 0.444,
+      "sugar_g": 1.734,
+      "calcium_mg": 29.75,
+      "iron_mg": 0.555,
+      "potassium_mg": 203.37,
+      "vitamin_a_ug_rae": 15.15,
+      "vitamin_c_mg": 3.703
     },
-    "chole_bhature": {
-        "calories_kcl": 450,
-        "carbs_g": 55.0,
-        "protein_g": 13.0,
-        "fat_g": 20.0,
-        "fiber_g": 8.0,
-        "sugar_g": 4.0,
-        "vitamins": {
-            "vitamin_a_mg": 0.03,
-            "vitamin_c_mg": 4.0
-        },
-        "minerals": {
-            "calcium_mg": 70,
-            "iron_mg": 4.5,
-            "potassium_mg": 350
-        }
+    "ingredients": [
+      {
+        "fdc_id": 171477,
+        "name": "Chicken, broilers or fryers, breast, meat only, cooked, roasted",
+        "grams": 45
+      },
+      {
+        "fdc_id": 170457,
+        "name": "Tomatoes, red, ripe, raw, year round average",
+        "grams": 20
+      },
+      {
+        "fdc_id": 170000,
+        "name": "Onions, raw",
+        "grams": 12
+      },
+      {
+        "fdc_id": 171284,
+        "name": "Yogurt, plain, whole milk",
+        "grams": 15
+      },
+      {
+        "fdc_id": 172336,
+        "name": "Oil, canola",
+        "grams": 5
+      },
+      {
+        "fdc_id": 173647,
+        "name": "Beverages, water, tap, drinking",
+        "grams": 3
+      }
+    ]
+  },
+  "chole_bhature": {
+    "per_100g": {
+      "calories_kcal": 242.77,
+      "protein_g": 7.076,
+      "carbs_g": 29.661,
+      "fat_g": 11.04,
+      "fiber_g": 4.049,
+      "sugar_g": 3.722,
+      "calcium_mg": 51.61,
+      "iron_mg": 2.335,
+      "potassium_mg": 194.07
     },
-    "Crispy Chicken": {
-        "calories_kcl": 290,
-        "carbs_g": 15.0,
-        "protein_g": 22.0,
-        "fat_g": 16.0,
-        "fiber_g": 0.5,
-        "sugar_g": 0.5,
-        "vitamins": {
-            "vitamin_a_mg": 0.012,
-            "vitamin_c_mg": 0.0
-        },
-        "minerals": {
-            "calcium_mg": 18,
-            "iron_mg": 1.2,
-            "potassium_mg": 220
-        }
+    "ingredients": [
+      {
+        "fdc_id": 173757,
+        "name": "Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt",
+        "grams": 40
+      },
+      {
+        "fdc_id": 171845,
+        "name": "Bread, naan, plain, commercially prepared, refrigerated",
+        "grams": 35
+      },
+      {
+        "fdc_id": 170457,
+        "name": "Tomatoes, red, ripe, raw, year round average",
+        "grams": 10
+      },
+      {
+        "fdc_id": 170000,
+        "name": "Onions, raw",
+        "grams": 7
+      },
+      {
+        "fdc_id": 172336,
+        "name": "Oil, canola",
+        "grams": 8
+      }
+    ]
+  },
+  "crispy_chicken": {
+    "per_100g": {
+      "calories_kcal": 307.0,
+      "protein_g": 15.92,
+      "carbs_g": 14.93,
+      "fat_g": 20.36,
+      "fiber_g": 0.9,
+      "sugar_g": 0.08,
+      "calcium_mg": 11.0,
+      "iron_mg": 0.83,
+      "potassium_mg": 251.0,
+      "vitamin_a_ug_rae": 5.0,
+      "vitamin_c_mg": 0.6
     },
-    "dal_makhani": {
-        "calories_kcl": 234,
-        "carbs_g": 27.0,
-        "protein_g": 10.0,
-        "fat_g": 9.0,
-        "fiber_g": 5.5,
-        "sugar_g": 2.0,
-        "vitamins": {
-            "vitamin_a_mg": 0.04,
-            "vitamin_c_mg": 2.0
-        },
-        "minerals": {
-            "calcium_mg": 56,
-            "iron_mg": 3.5,
-            "potassium_mg": 420
-        }
+    "ingredients": [
+      {
+        "fdc_id": 170718,
+        "name": "Fast foods, chicken, breaded and fried, boneless pieces, plain",
+        "grams": 100
+      }
+    ]
+  },
+  "dal_makhani": {
+    "per_100g": {
+      "calories_kcal": 130.3,
+      "protein_g": 4.606,
+      "carbs_g": 10.957,
+      "fat_g": 7.996,
+      "fiber_g": 3.7,
+      "sugar_g": 1.795,
+      "calcium_mg": 38.9,
+      "iron_mg": 1.014,
+      "potassium_mg": 173.3,
+      "vitamin_a_ug_rae": 82.7,
+      "vitamin_c_mg": 2.665
     },
-    "dhokla": {
-        "calories_kcl": 160,
-        "carbs_g": 25.0,
-        "protein_g": 6.0,
-        "fat_g": 4.0,
-        "fiber_g": 2.0,
-        "sugar_g": 5.0,
-        "vitamins": {
-            "vitamin_a_mg": 0.005,
-            "vitamin_c_mg": 1.0
-        },
-        "minerals": {
-            "calcium_mg": 30,
-            "iron_mg": 1.5,
-            "potassium_mg": 120
-        }
+    "ingredients": [
+      {
+        "fdc_id": 172427,
+        "name": "Mungo beans, mature seeds, cooked, boiled, without salt",
+        "grams": 55
+      },
+      {
+        "fdc_id": 170457,
+        "name": "Tomatoes, red, ripe, raw, year round average",
+        "grams": 15
+      },
+      {
+        "fdc_id": 170859,
+        "name": "Cream, fluid, heavy whipping",
+        "grams": 10
+      },
+      {
+        "fdc_id": 173410,
+        "name": "Butter, salted",
+        "grams": 5
+      },
+      {
+        "fdc_id": 173647,
+        "name": "Beverages, water, tap, drinking",
+        "grams": 15
+      }
+    ]
+  },
+  "dhokla": {
+    "per_100g": {
+      "calories_kcal": 189.74,
+      "protein_g": 8.253,
+      "carbs_g": 23.796,
+      "fat_g": 6.731,
+      "fiber_g": 3.78,
+      "sugar_g": 7.351,
+      "calcium_mg": 31.68,
+      "iron_mg": 1.709,
+      "potassium_mg": 314.76,
+      "vitamin_a_ug_rae": 3.94,
+      "vitamin_c_mg": 0.06
     },
-    "Donut": {
-        "calories_kcl": 253,
-        "carbs_g": 30.0,
-        "protein_g": 4.0,
-        "fat_g": 14.0,
-        "fiber_g": 0.7,
-        "sugar_g": 13.0,
-        "vitamins": {
-            "vitamin_a_mg": 0.012,
-            "vitamin_c_mg": 0.1
-        },
-        "minerals": {
-            "calcium_mg": 26,
-            "iron_mg": 1.1,
-            "potassium_mg": 60
-        }
+    "ingredients": [
+      {
+        "fdc_id": 174288,
+        "name": "Chickpea flour (besan)",
+        "grams": 35
+      },
+      {
+        "fdc_id": 171284,
+        "name": "Yogurt, plain, whole milk",
+        "grams": 12
+      },
+      {
+        "fdc_id": 173647,
+        "name": "Beverages, water, tap, drinking",
+        "grams": 46
+      },
+      {
+        "fdc_id": 172336,
+        "name": "Oil, canola",
+        "grams": 4
+      },
+      {
+        "fdc_id": 169655,
+        "name": "Sugars, granulated",
+        "grams": 3
+      }
+    ]
+  },
+  "donut": {
+    "per_100g": {
+      "calories_kcal": 421.0,
+      "protein_g": 6.14,
+      "carbs_g": 47.93,
+      "fat_g": 22.7,
+      "fiber_g": 2.1,
+      "sugar_g": 22.75,
+      "calcium_mg": 101.0,
+      "iron_mg": 2.38,
+      "potassium_mg": 102.0,
+      "vitamin_a_ug_rae": 5.0,
+      "vitamin_c_mg": 1.2
     },
-    "fried_rice": {
-        "calories_kcl": 228,
-        "carbs_g": 37.0,
-        "protein_g": 5.5,
-        "fat_g": 6.5,
-        "fiber_g": 1.0,
-        "sugar_g": 1.2,
-        "vitamins": {
-            "vitamin_a_mg": 0.04,
-            "vitamin_c_mg": 3.0
-        },
-        "minerals": {
-            "calcium_mg": 20,
-            "iron_mg": 1.0,
-            "potassium_mg": 110
-        }
+    "ingredients": [
+      {
+        "fdc_id": 172758,
+        "name": "Doughnuts, yeast-leavened, glazed, enriched (includes honey buns)",
+        "grams": 100
+      }
+    ]
+  },
+  "fried_rice": {
+    "per_100g": {
+      "calories_kcal": 174.0,
+      "protein_g": 4.05,
+      "carbs_g": 32.79,
+      "fat_g": 2.96,
+      "fiber_g": 1.1,
+      "sugar_g": 0.56,
+      "calcium_mg": 12.0,
+      "iron_mg": 0.66,
+      "potassium_mg": 76.0,
+      "vitamin_a_ug_rae": 22.0,
+      "vitamin_c_mg": 3.8
     },
-    "Fries": {
-        "calories_kcl": 312,
-        "carbs_g": 41.0,
-        "protein_g": 3.4,
-        "fat_g": 15.0,
-        "fiber_g": 3.8,
-        "sugar_g": 0.3,
-        "vitamins": {
-            "vitamin_a_mg": 0.0,
-            "vitamin_c_mg": 4.7
-        },
-        "minerals": {
-            "calcium_mg": 12,
-            "iron_mg": 0.8,
-            "potassium_mg": 579
-        }
+    "ingredients": [
+      {
+        "fdc_id": 167668,
+        "name": "Restaurant, Chinese, fried rice, without meat",
+        "grams": 100
+      }
+    ]
+  },
+  "fries": {
+    "per_100g": {
+      "calories_kcal": 312.0,
+      "protein_g": 3.43,
+      "carbs_g": 41.44,
+      "fat_g": 14.73,
+      "fiber_g": 3.8,
+      "sugar_g": 0.3,
+      "calcium_mg": 18.0,
+      "iron_mg": 0.81,
+      "potassium_mg": 579.0,
+      "vitamin_a_ug_rae": 0.0,
+      "vitamin_c_mg": 4.7
     },
-    "Hot Dog": {
-        "calories_kcl": 290,
-        "carbs_g": 24.0,
-        "protein_g": 10.4,
-        "fat_g": 17.0,
-        "fiber_g": 0.8,
-        "sugar_g": 4.0,
-        "vitamins": {
-            "vitamin_a_mg": 0.0,
-            "vitamin_c_mg": 0.0
-        },
-        "minerals": {
-            "calcium_mg": 60,
-            "iron_mg": 2.3,
-            "potassium_mg": 160
-        }
+    "ingredients": [
+      {
+        "fdc_id": 170698,
+        "name": "Fast foods, potato, french fried in vegetable oil",
+        "grams": 100
+      }
+    ]
+  },
+  "hot_dog": {
+    "per_100g": {
+      "calories_kcal": 302.65,
+      "protein_g": 10.826,
+      "carbs_g": 24.017,
+      "fat_g": 17.907,
+      "fiber_g": 0.81,
+      "sugar_g": 3.975,
+      "calcium_mg": 70.85,
+      "iron_mg": 2.214,
+      "potassium_mg": 193.5,
+      "vitamin_a_ug_rae": 13.05
     },
-    "ice_cream": {
-        "calories_kcl": 207,
-        "carbs_g": 24.0,
-        "protein_g": 3.5,
-        "fat_g": 11.0,
-        "fiber_g": 0.7,
-        "sugar_g": 21.0,
-        "vitamins": {
-            "vitamin_a_mg": 0.115,
-            "vitamin_c_mg": 0.6
-        },
-        "minerals": {
-            "calcium_mg": 128,
-            "iron_mg": 0.1,
-            "potassium_mg": 199
-        }
+    "ingredients": [
+      {
+        "fdc_id": 174614,
+        "name": "Frankfurter, beef, heated",
+        "grams": 55
+      },
+      {
+        "fdc_id": 172796,
+        "name": "Rolls, hamburger or hotdog, plain",
+        "grams": 45
+      }
+    ]
+  },
+  "ice_cream": {
+    "per_100g": {
+      "calories_kcal": 207.0,
+      "protein_g": 3.5,
+      "carbs_g": 23.6,
+      "fat_g": 11.0,
+      "fiber_g": 0.7,
+      "sugar_g": 21.22,
+      "calcium_mg": 128.0,
+      "iron_mg": 0.09,
+      "potassium_mg": 199.0,
+      "vitamin_a_ug_rae": 118.0,
+      "vitamin_c_mg": 0.6
     },
-    "idli": {
-        "calories_kcl": 39,
-        "carbs_g": 7.9,
-        "protein_g": 1.3,
-        "fat_g": 0.2,
-        "fiber_g": 0.5,
-        "sugar_g": 0.2,
-        "vitamins": {
-            "vitamin_a_mg": 0.001,
-            "vitamin_c_mg": 0.0
-        },
-        "minerals": {
-            "calcium_mg": 4,
-            "iron_mg": 0.3,
-            "potassium_mg": 21
-        }
+    "ingredients": [
+      {
+        "fdc_id": 167575,
+        "name": "Ice creams, vanilla",
+        "grams": 100
+      }
+    ]
+  },
+  "idli": {
+    "per_100g": {
+      "calories_kcal": 110.75,
+      "protein_g": 3.419,
+      "carbs_g": 23.259,
+      "fat_g": 0.261,
+      "calcium_mg": 14.2,
+      "iron_mg": 1.386,
+      "potassium_mg": 74.65,
+      "vitamin_a_ug_rae": 0.5,
+      "vitamin_c_mg": 0.25
     },
-    "jalebi": {
-        "calories_kcl": 380,
-        "carbs_g": 55.0,
-        "protein_g": 3.0,
-        "fat_g": 17.0,
-        "fiber_g": 0.5,
-        "sugar_g": 40.0,
-        "vitamins": {
-            "vitamin_a_mg": 0.0,
-            "vitamin_c_mg": 0.0
-        },
-        "minerals": {
-            "calcium_mg": 15,
-            "iron_mg": 0.8,
-            "potassium_mg": 30
-        }
+    "ingredients": [
+      {
+        "fdc_id": 168882,
+        "name": "Rice, white, short-grain, enriched, cooked",
+        "grams": 65
+      },
+      {
+        "fdc_id": 172427,
+        "name": "Mungo beans, mature seeds, cooked, boiled, without salt",
+        "grams": 25
+      },
+      {
+        "fdc_id": 173647,
+        "name": "Beverages, water, tap, drinking",
+        "grams": 10
+      }
+    ]
+  },
+  "jalebi": {
+    "per_100g": {
+      "calories_kcal": 395.22,
+      "protein_g": 3.719,
+      "carbs_g": 61.465,
+      "fat_g": 15.353,
+      "fiber_g": 0.972,
+      "sugar_g": 34.029,
+      "calcium_mg": 6.19,
+      "iron_mg": 1.687,
+      "potassium_mg": 39.2,
+      "vitamin_a_ug_rae": 0.0,
+      "vitamin_c_mg": 0.0
     },
-    "kaathio_rolls": {
-        "calories_kcl": 290,
-        "carbs_g": 32.0,
-        "protein_g": 12.0,
-        "fat_g": 13.0,
-        "fiber_g": 2.0,
-        "sugar_g": 2.5,
-        "vitamins": {
-            "vitamin_a_mg": 0.035,
-            "vitamin_c_mg": 3.0
-        },
-        "minerals": {
-            "calcium_mg": 40,
-            "iron_mg": 2.0,
-            "potassium_mg": 180
-        }
+    "ingredients": [
+      {
+        "fdc_id": 168936,
+        "name": "Wheat flour, white, all-purpose, enriched, unbleached",
+        "grams": 36
+      },
+      {
+        "fdc_id": 169655,
+        "name": "Sugars, granulated",
+        "grams": 34
+      },
+      {
+        "fdc_id": 172336,
+        "name": "Oil, canola",
+        "grams": 15
+      },
+      {
+        "fdc_id": 173647,
+        "name": "Beverages, water, tap, drinking",
+        "grams": 15
+      }
+    ]
+  },
+  "kaathi_rolls": {
+    "per_100g": {
+      "calories_kcal": 226.76,
+      "protein_g": 15.623,
+      "carbs_g": 19.634,
+      "fat_g": 9.307,
+      "fiber_g": 2.198,
+      "sugar_g": 1.602,
+      "calcium_mg": 49.24,
+      "iron_mg": 1.722,
+      "potassium_mg": 222.2
     },
-    "kadai_paneer": {
-        "calories_kcl": 295,
-        "carbs_g": 8.0,
-        "protein_g": 14.0,
-        "fat_g": 23.0,
-        "fiber_g": 2.0,
-        "sugar_g": 3.0,
-        "vitamins": {
-            "vitamin_a_mg": 0.08,
-            "vitamin_c_mg": 12.0
-        },
-        "minerals": {
-            "calcium_mg": 350,
-            "iron_mg": 1.8,
-            "potassium_mg": 200
-        }
+    "ingredients": [
+      {
+        "fdc_id": 171844,
+        "name": "Bread, chapati or roti, plain, commercially prepared",
+        "grams": 40
+      },
+      {
+        "fdc_id": 171477,
+        "name": "Chicken, broilers or fryers, breast, meat only, cooked, roasted",
+        "grams": 32
+      },
+      {
+        "fdc_id": 172185,
+        "name": "Egg, whole, cooked, omelet",
+        "grams": 10
+      },
+      {
+        "fdc_id": 170000,
+        "name": "Onions, raw",
+        "grams": 8
+      },
+      {
+        "fdc_id": 170427,
+        "name": "Peppers, sweet, green, raw",
+        "grams": 6
+      },
+      {
+        "fdc_id": 172336,
+        "name": "Oil, canola",
+        "grams": 4
+      }
+    ]
+  },
+  "kadai_paneer": {
+    "per_100g": {
+      "calories_kcal": 199.35,
+      "protein_g": 8.595,
+      "carbs_g": 4.014,
+      "fat_g": 16.801,
+      "fiber_g": 0.723,
+      "sugar_g": 2.491,
+      "calcium_mg": 261.16,
+      "iron_mg": 0.226,
+      "potassium_mg": 153.96,
+      "vitamin_a_ug_rae": 112.74,
+      "vitamin_c_mg": 15.962
     },
-    "kulfi": {
-        "calories_kcl": 240,
-        "carbs_g": 30.0,
-        "protein_g": 5.0,
-        "fat_g": 12.0,
-        "fiber_g": 0.5,
-        "sugar_g": 25.0,
-        "vitamins": {
-            "vitamin_a_mg": 0.1,
-            "vitamin_c_mg": 1.0
-        },
-        "minerals": {
-            "calcium_mg": 160,
-            "iron_mg": 0.2,
-            "potassium_mg": 200
-        }
+    "ingredients": [
+      {
+        "fdc_id": 172223,
+        "name": "Cheese, fresh, queso fresco",
+        "grams": 45
+      },
+      {
+        "fdc_id": 170427,
+        "name": "Peppers, sweet, green, raw",
+        "grams": 15
+      },
+      {
+        "fdc_id": 170457,
+        "name": "Tomatoes, red, ripe, raw, year round average",
+        "grams": 22
+      },
+      {
+        "fdc_id": 170000,
+        "name": "Onions, raw",
+        "grams": 12
+      },
+      {
+        "fdc_id": 172336,
+        "name": "Oil, canola",
+        "grams": 6
+      }
+    ]
+  },
+  "kulfi": {
+    "per_100g": {
+      "calories_kcal": 220.44,
+      "protein_g": 3.428,
+      "carbs_g": 21.269,
+      "fat_g": 14.224,
+      "fiber_g": 0.625,
+      "sugar_g": 20.526,
+      "calcium_mg": 88.6,
+      "iron_mg": 0.237,
+      "potassium_mg": 129.59,
+      "vitamin_a_ug_rae": 138.08,
+      "vitamin_c_mg": 0.168
     },
-    "masala_dosa": {
-        "calories_kcl": 206,
-        "carbs_g": 28.0,
-        "protein_g": 4.0,
-        "fat_g": 8.5,
-        "fiber_g": 2.0,
-        "sugar_g": 1.5,
-        "vitamins": {
-            "vitamin_a_mg": 0.01,
-            "vitamin_c_mg": 5.0
-        },
-        "minerals": {
-            "calcium_mg": 18,
-            "iron_mg": 1.2,
-            "potassium_mg": 180
-        }
+    "ingredients": [
+      {
+        "fdc_id": 171265,
+        "name": "Milk, whole, 3.25% milkfat, with added vitamin D",
+        "grams": 50
+      },
+      {
+        "fdc_id": 170859,
+        "name": "Cream, fluid, heavy whipping",
+        "grams": 28
+      },
+      {
+        "fdc_id": 169655,
+        "name": "Sugars, granulated",
+        "grams": 17
+      },
+      {
+        "fdc_id": 170567,
+        "name": "Nuts, almonds",
+        "grams": 5
+      }
+    ]
+  },
+  "masala_dosa": {
+    "per_100g": {
+      "calories_kcal": 176.48,
+      "protein_g": 2.838,
+      "carbs_g": 26.886,
+      "fat_g": 6.417,
+      "fiber_g": 1.991,
+      "sugar_g": 0.849,
+      "calcium_mg": 13.36,
+      "iron_mg": 0.401,
+      "potassium_mg": 159.62,
+      "vitamin_a_ug_rae": 0.24,
+      "vitamin_c_mg": 3.006
     },
-    "momos": {
-        "calories_kcl": 210,
-        "carbs_g": 25.0,
-        "protein_g": 9.0,
-        "fat_g": 8.0,
-        "fiber_g": 1.5,
-        "sugar_g": 1.0,
-        "vitamins": {
-            "vitamin_a_mg": 0.02,
-            "vitamin_c_mg": 2.0
-        },
-        "minerals": {
-            "calcium_mg": 20,
-            "iron_mg": 1.5,
-            "potassium_mg": 150
-        }
+    "ingredients": [
+      {
+        "fdc_id": 169714,
+        "name": "Rice flour, white, unenriched",
+        "grams": 22
+      },
+      {
+        "fdc_id": 172427,
+        "name": "Mungo beans, mature seeds, cooked, boiled, without salt",
+        "grams": 12
+      },
+      {
+        "fdc_id": 170440,
+        "name": "Potatoes, boiled, cooked without skin, flesh, without salt",
+        "grams": 32
+      },
+      {
+        "fdc_id": 170000,
+        "name": "Onions, raw",
+        "grams": 7
+      },
+      {
+        "fdc_id": 172336,
+        "name": "Oil, canola",
+        "grams": 6
+      },
+      {
+        "fdc_id": 173647,
+        "name": "Beverages, water, tap, drinking",
+        "grams": 21
+      }
+    ]
+  },
+  "momos": {
+    "per_100g": {
+      "calories_kcal": 158.94,
+      "protein_g": 11.483,
+      "carbs_g": 20.106,
+      "fat_g": 3.261,
+      "fiber_g": 1.234,
+      "sugar_g": 0.98,
+      "calcium_mg": 17.44,
+      "iron_mg": 1.506,
+      "potassium_mg": 139.64,
+      "vitamin_a_ug_rae": 2.58,
+      "vitamin_c_mg": 7.18
     },
-    "omelette": {
-        "calories_kcl": 154,
-        "carbs_g": 0.6,
-        "protein_g": 11.0,
-        "fat_g": 12.0,
-        "fiber_g": 0.0,
-        "sugar_g": 0.4,
-        "vitamins": {
-            "vitamin_a_mg": 0.14,
-            "vitamin_c_mg": 0.0
-        },
-        "minerals": {
-            "calcium_mg": 50,
-            "iron_mg": 1.8,
-            "potassium_mg": 126
-        }
+    "ingredients": [
+      {
+        "fdc_id": 168936,
+        "name": "Wheat flour, white, all-purpose, enriched, unbleached",
+        "grams": 24
+      },
+      {
+        "fdc_id": 171477,
+        "name": "Chicken, broilers or fryers, breast, meat only, cooked, roasted",
+        "grams": 28
+      },
+      {
+        "fdc_id": 169975,
+        "name": "Cabbage, raw",
+        "grams": 18
+      },
+      {
+        "fdc_id": 170000,
+        "name": "Onions, raw",
+        "grams": 8
+      },
+      {
+        "fdc_id": 173647,
+        "name": "Beverages, water, tap, drinking",
+        "grams": 20
+      },
+      {
+        "fdc_id": 172336,
+        "name": "Oil, canola",
+        "grams": 2
+      }
+    ]
+  },
+  "omelette": {
+    "per_100g": {
+      "calories_kcal": 154.0,
+      "protein_g": 10.57,
+      "carbs_g": 0.64,
+      "fat_g": 11.66,
+      "fiber_g": 0.0,
+      "sugar_g": 0.31,
+      "calcium_mg": 48.0,
+      "iron_mg": 1.48,
+      "potassium_mg": 117.0,
+      "vitamin_a_ug_rae": 172.0,
+      "vitamin_c_mg": 0.0
     },
-    "paani_puri": {
-        "calories_kcl": 180,
-        "carbs_g": 30.0,
-        "protein_g": 3.0,
-        "fat_g": 5.5,
-        "fiber_g": 2.0,
-        "sugar_g": 3.0,
-        "vitamins": {
-            "vitamin_a_mg": 0.01,
-            "vitamin_c_mg": 5.0
-        },
-        "minerals": {
-            "calcium_mg": 15,
-            "iron_mg": 1.0,
-            "potassium_mg": 150
-        }
+    "ingredients": [
+      {
+        "fdc_id": 172185,
+        "name": "Egg, whole, cooked, omelet",
+        "grams": 100
+      }
+    ]
+  },
+  "paani_puri": {
+    "per_100g": {
+      "calories_kcal": 162.97,
+      "protein_g": 3.314,
+      "carbs_g": 20.649,
+      "fat_g": 7.539,
+      "fiber_g": 1.891,
+      "sugar_g": 0.874,
+      "calcium_mg": 13.73,
+      "iron_mg": 1.28,
+      "potassium_mg": 137.25,
+      "vitamin_a_ug_rae": 10.24,
+      "vitamin_c_mg": 2.459
     },
-    "pakode": {
-        "calories_kcl": 260,
-        "carbs_g": 22.0,
-        "protein_g": 6.0,
-        "fat_g": 17.0,
-        "fiber_g": 3.0,
-        "sugar_g": 2.0,
-        "vitamins": {
-            "vitamin_a_mg": 0.02,
-            "vitamin_c_mg": 5.0
-        },
-        "minerals": {
-            "calcium_mg": 30,
-            "iron_mg": 2.0,
-            "potassium_mg": 200
-        }
+    "ingredients": [
+      {
+        "fdc_id": 168936,
+        "name": "Wheat flour, white, all-purpose, enriched, unbleached",
+        "grams": 17
+      },
+      {
+        "fdc_id": 170440,
+        "name": "Potatoes, boiled, cooked without skin, flesh, without salt",
+        "grams": 20
+      },
+      {
+        "fdc_id": 173757,
+        "name": "Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt",
+        "grams": 13
+      },
+      {
+        "fdc_id": 172336,
+        "name": "Oil, canola",
+        "grams": 7
+      },
+      {
+        "fdc_id": 169997,
+        "name": "Coriander (cilantro) leaves, raw",
+        "grams": 3
+      },
+      {
+        "fdc_id": 173647,
+        "name": "Beverages, water, tap, drinking",
+        "grams": 40
+      }
+    ]
+  },
+  "pakode": {
+    "per_100g": {
+      "calories_kcal": 257.02,
+      "protein_g": 6.856,
+      "carbs_g": 21.993,
+      "fat_g": 15.918,
+      "fiber_g": 3.804,
+      "sugar_g": 4.444,
+      "calcium_mg": 21.09,
+      "iron_mg": 1.47,
+      "potassium_mg": 329.88,
+      "vitamin_a_ug_rae": 0.56,
+      "vitamin_c_mg": 3.33
     },
-    "pav_bhaji": {
-        "calories_kcl": 290,
-        "carbs_g": 38.0,
-        "protein_g": 7.0,
-        "fat_g": 12.0,
-        "fiber_g": 4.0,
-        "sugar_g": 5.0,
-        "vitamins": {
-            "vitamin_a_mg": 0.12,
-            "vitamin_c_mg": 15.0
-        },
-        "minerals": {
-            "calcium_mg": 40,
-            "iron_mg": 2.5,
-            "potassium_mg": 350
-        }
+    "ingredients": [
+      {
+        "fdc_id": 174288,
+        "name": "Chickpea flour (besan)",
+        "grams": 28
+      },
+      {
+        "fdc_id": 170000,
+        "name": "Onions, raw",
+        "grams": 30
+      },
+      {
+        "fdc_id": 170440,
+        "name": "Potatoes, boiled, cooked without skin, flesh, without salt",
+        "grams": 15
+      },
+      {
+        "fdc_id": 172336,
+        "name": "Oil, canola",
+        "grams": 14
+      },
+      {
+        "fdc_id": 173647,
+        "name": "Beverages, water, tap, drinking",
+        "grams": 13
+      }
+    ]
+  },
+  "pav_bhaji": {
+    "per_100g": {
+      "calories_kcal": 176.37,
+      "protein_g": 4.732,
+      "carbs_g": 25.341,
+      "fat_g": 6.323,
+      "fiber_g": 2.036,
+      "sugar_g": 4.277,
+      "calcium_mg": 60.64,
+      "iron_mg": 1.516,
+      "potassium_mg": 198.97,
+      "vitamin_a_ug_rae": 62.29,
+      "vitamin_c_mg": 6.582
     },
-    "pizza": {
-        "calories_kcl": 266,
-        "carbs_g": 33.0,
-        "protein_g": 11.0,
-        "fat_g": 10.0,
-        "fiber_g": 2.3,
-        "sugar_g": 3.6,
-        "vitamins": {
-            "vitamin_a_mg": 0.074,
-            "vitamin_c_mg": 2.3
-        },
-        "minerals": {
-            "calcium_mg": 201,
-            "iron_mg": 2.3,
-            "potassium_mg": 184
-        }
+    "ingredients": [
+      {
+        "fdc_id": 172796,
+        "name": "Rolls, hamburger or hotdog, plain",
+        "grams": 35
+      },
+      {
+        "fdc_id": 170440,
+        "name": "Potatoes, boiled, cooked without skin, flesh, without salt",
+        "grams": 22
+      },
+      {
+        "fdc_id": 170457,
+        "name": "Tomatoes, red, ripe, raw, year round average",
+        "grams": 15
+      },
+      {
+        "fdc_id": 170420,
+        "name": "Peas, green, cooked, boiled, drained, without salt",
+        "grams": 12
+      },
+      {
+        "fdc_id": 170000,
+        "name": "Onions, raw",
+        "grams": 10
+      },
+      {
+        "fdc_id": 173410,
+        "name": "Butter, salted",
+        "grams": 6
+      }
+    ]
+  },
+  "pizza": {
+    "per_100g": {
+      "calories_kcal": 266.0,
+      "protein_g": 11.39,
+      "carbs_g": 33.33,
+      "fat_g": 9.69,
+      "fiber_g": 2.3,
+      "sugar_g": 3.58,
+      "calcium_mg": 188.0,
+      "iron_mg": 2.48,
+      "potassium_mg": 172.0,
+      "vitamin_a_ug_rae": 69.0,
+      "vitamin_c_mg": 1.4
     },
-    "samosa": {
-        "calories_kcl": 262,
-        "carbs_g": 24.0,
-        "protein_g": 4.0,
-        "fat_g": 17.0,
-        "fiber_g": 2.5,
-        "sugar_g": 2.0,
-        "vitamins": {
-            "vitamin_a_mg": 0.005,
-            "vitamin_c_mg": 4.0
-        },
-        "minerals": {
-            "calcium_mg": 15,
-            "iron_mg": 1.5,
-            "potassium_mg": 170
-        }
+    "ingredients": [
+      {
+        "fdc_id": 173292,
+        "name": "Fast Food, Pizza Chain, 14\" pizza, cheese topping, regular crust",
+        "grams": 100
+      }
+    ]
+  },
+  "samosa": {
+    "per_100g": {
+      "calories_kcal": 241.56,
+      "protein_g": 3.91,
+      "carbs_g": 28.957,
+      "fat_g": 12.311,
+      "fiber_g": 2.055,
+      "sugar_g": 1.135,
+      "calcium_mg": 10.52,
+      "iron_mg": 1.469,
+      "potassium_mg": 190.47,
+      "vitamin_a_ug_rae": 4.8,
+      "vitamin_c_mg": 4.664
     },
-    "Sandwich": {
-        "calories_kcl": 250,
-        "carbs_g": 28.0,
-        "protein_g": 12.0,
-        "fat_g": 10.0,
-        "fiber_g": 2.0,
-        "sugar_g": 3.5,
-        "vitamins": {
-            "vitamin_a_mg": 0.05,
-            "vitamin_c_mg": 2.0
-        },
-        "minerals": {
-            "calcium_mg": 100,
-            "iron_mg": 2.0,
-            "potassium_mg": 200
-        }
+    "ingredients": [
+      {
+        "fdc_id": 168936,
+        "name": "Wheat flour, white, all-purpose, enriched, unbleached",
+        "grams": 25
+      },
+      {
+        "fdc_id": 170440,
+        "name": "Potatoes, boiled, cooked without skin, flesh, without salt",
+        "grams": 40
+      },
+      {
+        "fdc_id": 170420,
+        "name": "Peas, green, cooked, boiled, drained, without salt",
+        "grams": 12
+      },
+      {
+        "fdc_id": 172336,
+        "name": "Oil, canola",
+        "grams": 12
+      },
+      {
+        "fdc_id": 173647,
+        "name": "Beverages, water, tap, drinking",
+        "grams": 11
+      }
+    ]
+  },
+  "sandwich": {
+    "per_100g": {
+      "calories_kcal": 157.0,
+      "protein_g": 10.84,
+      "carbs_g": 21.35,
+      "fat_g": 3.15,
+      "fiber_g": 1.2,
+      "sugar_g": 2.99,
+      "calcium_mg": 154.0,
+      "iron_mg": 1.72,
+      "potassium_mg": 198.0,
+      "vitamin_a_ug_rae": 5.0,
+      "vitamin_c_mg": 1.2
     },
-    "sushi": {
-        "calories_kcl": 145,
-        "carbs_g": 30.0,
-        "protein_g": 5.5,
-        "fat_g": 0.5,
-        "fiber_g": 0.8,
-        "sugar_g": 8.5,
-        "vitamins": {
-            "vitamin_a_mg": 0.015,
-            "vitamin_c_mg": 1.5
-        },
-        "minerals": {
-            "calcium_mg": 10,
-            "iron_mg": 0.5,
-            "potassium_mg": 60
-        }
+    "ingredients": [
+      {
+        "fdc_id": 170309,
+        "name": "Fast foods, submarine sandwich, oven roasted chicken on white bread with lettuce and tomato",
+        "grams": 100
+      }
+    ]
+  },
+  "sushi": {
+    "per_100g": {
+      "calories_kcal": 160.64,
+      "protein_g": 7.706,
+      "carbs_g": 20.122,
+      "fat_g": 5.168,
+      "calcium_mg": 4.17,
+      "iron_mg": 1.032,
+      "potassium_mg": 158.75,
+      "vitamin_a_ug_rae": 17.89,
+      "vitamin_c_mg": 1.87
     },
-    "Taco": {
-        "calories_kcl": 226,
-        "carbs_g": 20.0,
-        "protein_g": 11.0,
-        "fat_g": 11.5,
-        "fiber_g": 2.5,
-        "sugar_g": 1.5,
-        "vitamins": {
-            "vitamin_a_mg": 0.05,
-            "vitamin_c_mg": 1.5
-        },
-        "minerals": {
-            "calcium_mg": 102,
-            "iron_mg": 1.6,
-            "potassium_mg": 200
-        }
+    "ingredients": [
+      {
+        "fdc_id": 168882,
+        "name": "Rice, white, short-grain, enriched, cooked",
+        "grams": 61
+      },
+      {
+        "fdc_id": 175167,
+        "name": "Fish, salmon, Atlantic, farmed, raw",
+        "grams": 30
+      },
+      {
+        "fdc_id": 171705,
+        "name": "Avocados, raw, all commercial varieties",
+        "grams": 7
+      },
+      {
+        "fdc_id": 169655,
+        "name": "Sugars, granulated",
+        "grams": 2
+      }
+    ]
+  },
+  "taco": {
+    "per_100g": {
+      "calories_kcal": 226.0,
+      "protein_g": 8.86,
+      "carbs_g": 19.85,
+      "fat_g": 12.7,
+      "fiber_g": 3.9,
+      "sugar_g": 0.9,
+      "calcium_mg": 89.0,
+      "iron_mg": 1.19,
+      "potassium_mg": 209.0,
+      "vitamin_a_ug_rae": 20.0,
+      "vitamin_c_mg": 0.4
     },
-    "Taquito": {
-        "calories_kcl": 200,
-        "carbs_g": 18.0,
-        "protein_g": 8.0,
-        "fat_g": 11.0,
-        "fiber_g": 1.0,
-        "sugar_g": 0.5,
-        "vitamins": {
-            "vitamin_a_mg": 0.02,
-            "vitamin_c_mg": 0.5
-        },
-        "minerals": {
-            "calcium_mg": 60,
-            "iron_mg": 1.2,
-            "potassium_mg": 130
-        }
-    }
+    "ingredients": [
+      {
+        "fdc_id": 170689,
+        "name": "Fast foods, taco with beef, cheese and lettuce, hard shell",
+        "grams": 100
+      }
+    ]
+  },
+  "taquito": {
+    "per_100g": {
+      "calories_kcal": 284.0,
+      "protein_g": 9.21,
+      "carbs_g": 33.63,
+      "fat_g": 12.54,
+      "fiber_g": 2.9,
+      "sugar_g": 1.3,
+      "calcium_mg": 104.0,
+      "iron_mg": 2.47,
+      "potassium_mg": 155.0,
+      "vitamin_a_ug_rae": 30.0,
+      "vitamin_c_mg": 0.0
+    },
+    "ingredients": [
+      {
+        "fdc_id": 169771,
+        "name": "Taquitos, frozen, chicken and cheese, oven-heated",
+        "grams": 100
+      }
+    ]
+  }
 }

@@ -1,0 +1,353 @@
+{
+  "holdout": {
+    "plus": {
+      "samples": 68,
+      "classes": 34,
+      "correct": 51,
+      "accuracy": 0.75,
+      "macro_f1": 0.6872549019607843,
+      "ece": 0.0893414421255311,
+      "brier": 0.36786753095259694,
+      "screened_foods": {
+        "uncertain": 53,
+        "displayed_correct": 51,
+        "displayed_top_five": 61,
+        "wrong_strong_match": 1,
+        "nonfood": 1,
+        "match": 14
+      },
+      "nonfood_controls": {}
+    },
+    "foodvision": {
+      "samples": 68,
+      "classes": 34,
+      "correct": 49,
+      "accuracy": 0.7205882352941176,
+      "macro_f1": 0.6598039215686274,
+      "ece": 0.10935714692482404,
+      "brier": 0.400065805581237,
+      "screened_foods": {
+        "uncertain": 50,
+        "displayed_correct": 49,
+        "displayed_top_five": 62,
+        "wrong_strong_match": 2,
+        "match": 18
+      },
+      "nonfood_controls": {}
+    },
+    "clip": {
+      "samples": 68,
+      "classes": 34,
+      "correct": 36,
+      "accuracy": 0.5294117647058824,
+      "macro_f1": 0.46792717086834734,
+      "ece": 0.11160557644719973,
+      "brier": 0.6040440455648258,
+      "screened_foods": {
+        "uncertain": 60,
+        "displayed_correct": 36,
+        "displayed_top_five": 58,
+        "wrong_strong_match": 0,
+        "match": 8
+      },
+      "nonfood_controls": {}
+    },
+    "vgg16": {
+      "samples": 68,
+      "classes": 34,
+      "correct": 21,
+      "accuracy": 0.3088235294117647,
+      "macro_f1": 0.29362745098039217,
+      "ece": 0.46445427713541204,
+      "brier": 1.1012562786776412,
+      "screened_foods": {
+        "uncertain": 64,
+        "displayed_correct": 21,
+        "displayed_top_five": 38,
+        "wrong_strong_match": 1,
+        "match": 4
+      },
+      "nonfood_controls": {}
+    },
+    "resnet": {
+      "samples": 68,
+      "classes": 34,
+      "correct": 2,
+      "accuracy": 0.029411764705882353,
+      "macro_f1": 0.0018674136321195143,
+      "ece": 0.914540093230546,
+      "brier": 1.8669446446467655,
+      "screened_foods": {
+        "uncertain": 68,
+        "displayed_correct": 2,
+        "displayed_top_five": 10,
+        "wrong_strong_match": 0
+      },
+      "nonfood_controls": {}
+    },
+    "custom_cnn": {
+      "samples": 68,
+      "classes": 34,
+      "correct": 9,
+      "accuracy": 0.1323529411764706,
+      "macro_f1": 0.12892156862745097,
+      "ece": 0.4288580381287548,
+      "brier": 1.2341910321237688,
+      "screened_foods": {
+        "uncertain": 68,
+        "displayed_correct": 9,
+        "displayed_top_five": 22,
+        "wrong_strong_match": 0
+      },
+      "nonfood_controls": {}
+    },
+    "vgg16_refit": {
+      "samples": 68,
+      "classes": 34,
+      "correct": 22,
+      "accuracy": 0.3235294117647059,
+      "macro_f1": 0.24981325863678805,
+      "ece": 0.12948117655201866,
+      "brier": 0.8110642455131005,
+      "screened_foods": {
+        "uncertain": 67,
+        "displayed_correct": 22,
+        "displayed_top_five": 45,
+        "wrong_strong_match": 0,
+        "match": 1
+      },
+      "nonfood_controls": {}
+    },
+    "resnet_refit": {
+      "samples": 68,
+      "classes": 34,
+      "correct": 26,
+      "accuracy": 0.38235294117647056,
+      "macro_f1": 0.342623716153128,
+      "ece": 0.13611906202865434,
+      "brier": 0.7640839702707278,
+      "screened_foods": {
+        "uncertain": 65,
+        "displayed_correct": 26,
+        "displayed_top_five": 51,
+        "wrong_strong_match": 0,
+        "match": 3
+      },
+      "nonfood_controls": {}
+    }
+  },
+  "evaluation": {
+    "plus": {
+      "samples": 64,
+      "classes": 26,
+      "correct": 53,
+      "accuracy": 0.828125,
+      "macro_f1": 0.763858363858364,
+      "ece": 0.0970009888773363,
+      "brier": 0.26092526049700526,
+      "screened_foods": {
+        "uncertain": 44,
+        "displayed_correct": 53,
+        "displayed_top_five": 59,
+        "wrong_strong_match": 0,
+        "match": 20
+      },
+      "nonfood_controls": {
+        "nonfood": 18
+      }
+    },
+    "foodvision": {
+      "samples": 64,
+      "classes": 26,
+      "correct": 48,
+      "accuracy": 0.75,
+      "macro_f1": 0.6621489621489621,
+      "ece": 0.11348443744108001,
+      "brier": 0.3016213243775007,
+      "screened_foods": {
+        "match": 20,
+        "displayed_correct": 48,
+        "displayed_top_five": 58,
+        "wrong_strong_match": 0,
+        "uncertain": 44
+      },
+      "nonfood_controls": {
+        "nonfood": 15,
+        "uncertain": 3
+      }
+    },
+    "clip": {
+      "samples": 64,
+      "classes": 26,
+      "correct": 44,
+      "accuracy": 0.6875,
+      "macro_f1": 0.6289377289377289,
+      "ece": 0.13004125496994845,
+      "brier": 0.43022528066497323,
+      "screened_foods": {
+        "match": 11,
+        "displayed_correct": 44,
+        "displayed_top_five": 58,
+        "wrong_strong_match": 0,
+        "uncertain": 53
+      },
+      "nonfood_controls": {
+        "nonfood": 15,
+        "uncertain": 3
+      }
+    },
+    "vgg16": {
+      "samples": 64,
+      "classes": 26,
+      "correct": 14,
+      "accuracy": 0.21875,
+      "macro_f1": 0.23119658119658124,
+      "ece": 0.5214919782274781,
+      "brier": 1.1984809437449186,
+      "screened_foods": {
+        "uncertain": 60,
+        "displayed_correct": 14,
+        "displayed_top_five": 34,
+        "wrong_strong_match": 0,
+        "match": 4
+      },
+      "nonfood_controls": {
+        "nonfood": 15,
+        "uncertain": 3
+      }
+    },
+    "resnet": {
+      "samples": 64,
+      "classes": 26,
+      "correct": 2,
+      "accuracy": 0.03125,
+      "macro_f1": 0.00987326849395815,
+      "ece": 0.894826222132284,
+      "brier": 1.8474722968264203,
+      "screened_foods": {
+        "uncertain": 63,
+        "displayed_correct": 2,
+        "displayed_top_five": 8,
+        "wrong_strong_match": 0,
+        "match": 1
+      },
+      "nonfood_controls": {
+        "nonfood": 15,
+        "uncertain": 3
+      }
+    },
+    "custom_cnn": {
+      "samples": 64,
+      "classes": 26,
+      "correct": 5,
+      "accuracy": 0.078125,
+      "macro_f1": 0.07841880341880342,
+      "ece": 0.4497117294018612,
+      "brier": 1.2404735456121565,
+      "screened_foods": {
+        "uncertain": 63,
+        "displayed_correct": 5,
+        "displayed_top_five": 27,
+        "wrong_strong_match": 0,
+        "match": 1
+      },
+      "nonfood_controls": {
+        "nonfood": 15,
+        "uncertain": 3
+      }
+    },
+    "vgg16_refit": {
+      "samples": 64,
+      "classes": 26,
+      "correct": 20,
+      "accuracy": 0.3125,
+      "macro_f1": 0.2858363858363858,
+      "ece": 0.14912455708017971,
+      "brier": 0.8175266196331424,
+      "screened_foods": {
+        "uncertain": 64,
+        "displayed_correct": 20,
+        "displayed_top_five": 43,
+        "wrong_strong_match": 0
+      },
+      "nonfood_controls": {
+        "nonfood": 15,
+        "uncertain": 3
+      }
+    },
+    "resnet_refit": {
+      "samples": 64,
+      "classes": 26,
+      "correct": 22,
+      "accuracy": 0.34375,
+      "macro_f1": 0.2939671439671439,
+      "ece": 0.13265805999385566,
+      "brier": 0.7947914298988796,
+      "screened_foods": {
+        "uncertain": 63,
+        "displayed_correct": 22,
+        "displayed_top_five": 41,
+        "wrong_strong_match": 0,
+        "match": 1
+      },
+      "nonfood_controls": {
+        "nonfood": 15,
+        "uncertain": 3
+      }
+    }
+  },
+  "gallery": {
+    "plus": {
+      "samples": 340,
+      "classes": 34,
+      "correct": 267,
+      "accuracy": 0.7852941176470588,
+      "macro_f1": 0.7655719078438272,
+      "ece": 0.03467201260572926,
+      "brier": 0.3006644683669593,
+      "screened_foods": {
+        "uncertain": 253,
+        "displayed_correct": 267,
+        "displayed_top_five": 334,
+        "wrong_strong_match": 0,
+        "match": 86,
+        "nonfood": 1
+      },
+      "nonfood_controls": {}
+    },
+    "foodvision": {
+      "samples": 340,
+      "classes": 34,
+      "correct": 263,
+      "accuracy": 0.7735294117647059,
+      "macro_f1": 0.7518264327390622,
+      "ece": 0.04657110456906816,
+      "brier": 0.32346610500989426,
+      "screened_foods": {
+        "uncertain": 223,
+        "displayed_correct": 263,
+        "displayed_top_five": 334,
+        "wrong_strong_match": 1,
+        "match": 117
+      },
+      "nonfood_controls": {}
+    },
+    "clip": {
+      "samples": 340,
+      "classes": 34,
+      "correct": 224,
+      "accuracy": 0.6588235294117647,
+      "macro_f1": 0.6186790811403419,
+      "ece": 0.12784960480116375,
+      "brier": 0.48129594179978724,
+      "screened_foods": {
+        "uncertain": 272,
+        "displayed_correct": 224,
+        "displayed_top_five": 298,
+        "wrong_strong_match": 0,
+        "match": 68
+      },
+      "nonfood_controls": {}
+    }
+  }
+}

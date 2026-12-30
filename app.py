@@ -1,279 +1,187 @@
-"""
-Food Image Classification Web Application
-==========================================
-Main Flask application with routes for landing, prediction, result, and about pages.
-Uses OOP-based utility classes for model loading, image processing, prediction,
-nutrition lookup, metrics reading, and Redis caching.
+"""FoodVision Flask application. Photos live only for the duration of a request."""
 
-Author: Karthik Vana
-"""
-
+import hmac
+import io
 import os
-import uuid
-import logging
-from flask import (
-    Flask, render_template, request, redirect,
-    url_for, flash, jsonify
-)
-from werkzeug.utils import secure_filename
-from config import Config
+import time
+from threading import BoundedSemaphore
 
-# ─── Logging Configuration ──────────────────────────────────────────────
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s [%(levelname)s] %(name)s: %(message)s',
-    datefmt='%Y-%m-%d %H:%M:%S'
-)
-logger = logging.getLogger(__name__)
+from flask import Flask, Request, g, jsonify, render_template, request
+from werkzeug.exceptions import HTTPException
+from werkzeug.middleware.proxy_fix import ProxyFix
+
+from config import MODEL_NAMES, Config
+from utils.image_preprocessor import TYPES, InvalidImage, decode
+from utils.model_loader import ModelUnavailable
+from utils.monitor import Monitor
+from utils.nutrition_loader import catalog
+from utils.predictor import Predictor
+from utils.redis_cache import RedisCache
 
 
-# ═══════════════════════════════════════════════════════════════════════
-# APPLICATION FACTORY
-# ═══════════════════════════════════════════════════════════════════════
+class MemoryRequest(Request):
+    def _get_file_stream(self, *args, **kwargs):
+        # Werkzeug's default would spool files over 500 KiB to disk.
+        return io.BytesIO()
 
-def create_app(config_class=Config):
-    """
-    Flask Application Factory.
-    
-    Args:
-        config_class: Configuration class to use.
-    
-    Returns:
-        Flask: Configured Flask application instance.
-    """
+
+def create_app(config_class=Config, *, predictor=None):
     app = Flask(__name__)
+    app.request_class = MemoryRequest
     app.config.from_object(config_class)
+    config = app.config
+    if config["TRUSTED_PROXY_HOPS"]:
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=config["TRUSTED_PROXY_HOPS"])
 
-    # No longer tracking upload folder for serverless support
+    size_error = f"Choose a photo up to {config['MAX_IMAGE_MB']} MB."
+    foods = catalog()
+    default = config["MODEL"]
+    engine = predictor or Predictor((default, *config["ENABLED_MODELS"]))
+    models = {key: name for key, name in MODEL_NAMES.items() if key in engine.models}
+    app.json.sort_keys = False
+    cache = RedisCache(config["REDIS_URL"], config["CACHE_KEY"])
+    monitor = Monitor()
+    capacity = BoundedSemaphore(2)
+    app.extensions.update(cache=cache, monitor=monitor, engine=engine)
 
+    @app.before_request
+    def start():
+        g.start = time.monotonic()
 
-    # ─── Initialize Utility Objects ─────────────────────────────────
-    from utils import (
-        ModelLoader, ImagePreprocessor, Predictor,
-        MetricsReader, NutritionLoader, RedisCache
-    )
-
-    try:
-        model_loader = ModelLoader(app.config['MODEL_PATHS'])
-    except Exception as e:
-        logger.error("ModelLoader init failed: %s", e)
-        model_loader = None
-
-    image_preprocessor = ImagePreprocessor(app.config['IMAGE_SIZE'])
-
-    predictor = Predictor(app.config['CLASS_LABELS'])
-
-    try:
-        metrics_reader = MetricsReader(app.config['METRICS_PATHS'])
-    except Exception as e:
-        logger.error("MetricsReader init failed: %s", e)
-        metrics_reader = None
-
-    try:
-        nutrition_loader = NutritionLoader(app.config['NUTRITION_PATH'])
-    except Exception as e:
-        logger.error("NutritionLoader init failed: %s", e)
-        nutrition_loader = None
-
-    redis_cache = RedisCache(
-        host=app.config['REDIS_HOST'],
-        port=app.config['REDIS_PORT'],
-        db=app.config['REDIS_DB'],
-        password=app.config['REDIS_PASSWORD'],
-        ttl=app.config['REDIS_CACHE_TTL'],
-    )
-
-    # ─── Helper Function ────────────────────────────────────────────
-    def allowed_file(filename: str) -> bool:
-        """Check if uploaded file has an allowed extension."""
-        return (
-            '.' in filename
-            and filename.rsplit('.', 1)[1].lower()
-            in app.config['ALLOWED_EXTENSIONS']
-        )
-
-    # ═══════════════════════════════════════════════════════════════
-    # ROUTES
-    # ═══════════════════════════════════════════════════════════════
-
-    @app.route('/')
-    def landing():
-        """Landing page with animated intro."""
-        return render_template('landing.html')
-
-    @app.route('/home')
-    def home():
-        """Main prediction page with upload and model selection."""
-        class_labels = app.config['CLASS_LABELS']
-        models = app.config['MODEL_DISPLAY_NAMES']
-        redis_status = redis_cache.get_status()
-        return render_template(
-            'index.html',
-            class_labels=class_labels,
-            models=models,
-            redis_status=redis_status,
-        )
-
-    @app.route('/predict', methods=['POST'])
-    def predict():
-        """
-        Handle image upload and run prediction.
-        Validates input, checks cache, runs model inference,
-        fetches nutrition and metrics, then renders result.
-        """
-        try:
-            # ── Validate File Upload ────────────────────────────────
-            if 'image' not in request.files:
-                flash('No image file uploaded.', 'error')
-                return redirect(url_for('home'))
-
-            file = request.files['image']
-            if file.filename == '':
-                flash('No file selected.', 'error')
-                return redirect(url_for('home'))
-
-            if not allowed_file(file.filename):
-                flash(
-                    'Invalid file type. Allowed: PNG, JPG, JPEG, WEBP, BMP.',
-                    'error'
-                )
-                return redirect(url_for('home'))
-
-            # ── Validate Model Selection ────────────────────────────
-            model_key = request.form.get('model', 'custom_cnn')
-            if model_key not in app.config['MODEL_PATHS']:
-                flash('Invalid model selection.', 'error')
-                return redirect(url_for('home'))
-
-            # ── Read Image Bytes for Caching ─────────────────────────
-            image_bytes = file.read()
-            file.seek(0)  # Reset for saving
-
-            # ── Check Redis Cache ────────────────────────────────────
-            cached_result = redis_cache.get(image_bytes, model_key)
-            if cached_result:
-                logger.info("Serving cached result.")
-                return render_template(
-                    'result.html',
-                    result=cached_result,
-                    from_cache=True,
-                )
-
-            # ── Generate Base64 Image URL for Frontend ────────────────
-            import base64
-            b64_img = base64.b64encode(image_bytes).decode('utf-8')
-            mime_type = file.content_type or 'image/jpeg'
-            data_url = f"data:{mime_type};base64,{b64_img}"
-
-            # ── Load Model ──────────────────────────────────────────
-            if model_loader is None:
-                flash('Model loader not initialized.', 'error')
-                return redirect(url_for('home'))
-
-            model = model_loader.load_model(model_key)
-
-            # ── Preprocess Image IN MEMORY ─────────────────────────
-            # Use the dedicated bytes preprocessor with model-specific size
-            target_size_override = None
-            if hasattr(model, 'input_shape') and len(model.input_shape) >= 3:
-                # Check for standard (None, H, W, 3) shape
-                target_size_override = (model.input_shape[1], model.input_shape[2])
-                
-            img_tensor = image_preprocessor.preprocess_from_bytes(image_bytes, target_size=target_size_override)
-
-            # ── Run Prediction ──────────────────────────────────────
-            prediction = predictor.predict(model, img_tensor)
-
-            # ── Fetch Nutrition Data ─────────────────────────────────
-            nutrition = {}
-            if nutrition_loader:
-                nutrition = nutrition_loader.get_nutrition(
-                    prediction['predicted_class']
-                )
-
-            # ── Fetch Model Metrics ──────────────────────────────────
-            metrics = {}
-            if metrics_reader:
-                metrics = metrics_reader.read_metrics(model_key)
-
-            # ── Build Result ─────────────────────────────────────────
-            result = {
-                'predicted_class': prediction['predicted_class'],
-                'confidence': prediction['confidence'],
-                'top_predictions': prediction['all_probabilities'],
-                'nutrition': nutrition,
-                'metrics': metrics,
-                'model_used': app.config['MODEL_DISPLAY_NAMES'].get(
-                    model_key, model_key
+    @app.after_request
+    def headers(response):
+        response.headers.update(
+            {
+                "X-Content-Type-Options": "nosniff",
+                "Referrer-Policy": "no-referrer",
+                "Permissions-Policy": "camera=(self), microphone=(), geolocation=()",
+                "Content-Security-Policy": (
+                    "default-src 'self'; img-src 'self' blob:; media-src 'self' blob:; "
+                    "object-src 'none'; frame-ancestors 'self' https://huggingface.co; "
+                    "base-uri 'none'; form-action 'self'"
                 ),
-                'image_url': data_url,
             }
+        )
+        if request.endpoint != "static":
+            response.headers["Cache-Control"] = "no-store"
+        if request.endpoint == "predict":
+            elapsed = (time.monotonic() - g.start) * 1000
+            monitor.record(response.status_code, elapsed, g.get("decision"), g.get("cached"))
+            response.headers["Server-Timing"] = f"total;dur={elapsed:.1f}"
+        return response
 
-            # ── Cache Result ─────────────────────────────────────────
-            redis_cache.set(image_bytes, model_key, result)
+    @app.get("/")
+    @app.get("/home")
+    @app.get("/about")
+    def home():
+        return render_template("index.html")
 
-            # ── Cleanup (optional: delete after prediction) ───────────
-            # os.remove(filepath)
+    @app.get("/api/foods")
+    def library():
+        return jsonify(foods=foods, models=models, default=default)
 
-            return render_template(
-                'result.html',
-                result=result,
-                from_cache=False,
+    @app.get("/health")
+    def health():
+        return jsonify(status="ok")
+
+    @app.get("/ready")
+    @app.get("/api/status")
+    def status():
+        ready = default in models and "clip" in models
+        return jsonify(
+            status="ready" if ready else "unavailable",
+            models_available=list(models),
+            on_demand=[k for k, m in engine.models.items() if getattr(m, "pending", False)],
+            total_classes=len(foods),
+            cache=cache.state,
+        ), 200 if ready else 503
+
+    @app.get("/metrics")
+    def metrics():
+        token = config["METRICS_TOKEN"]
+        if not token or not hmac.compare_digest(
+            request.headers.get("Authorization", "").encode(), f"Bearer {token}".encode()
+        ):
+            return "", 404
+        return jsonify(**monitor.snapshot(), cache=cache.state)
+
+    @app.post("/predict")
+    def predict():
+        if request.headers.get("Sec-Fetch-Site") == "cross-site":
+            return jsonify(error="Use the scanner on this site."), 403
+        if not monitor.allow(request.remote_addr or "unknown", config["RATE_PER_MINUTE"]):
+            return (
+                jsonify(error="Too many scans. Wait a minute and retry."),
+                429,
+                {"Retry-After": "60"},
             )
+        if request.mimetype != "multipart/form-data":
+            return jsonify(error="Upload one photo using the image field."), 415
+        # Absorb short bursts before asking for a retry. Decode only after admission.
+        if not capacity.acquire(timeout=2):
+            return (
+                jsonify(error="Both scanners are busy. Retry in a few seconds."),
+                503,
+                {"Retry-After": "3"},
+            )
+        try:
+            if (
+                list(request.files) != ["image"]
+                or len(request.files.getlist("image")) != 1
+                or set(request.form) - {"model"}
+            ):
+                return jsonify(error="Choose one photo to analyze."), 400
+            upload = request.files["image"]
+            model = request.form.get("model", default)
+            if model not in MODEL_NAMES:
+                return jsonify(error="Choose a listed model."), 400
+            data = upload.read(config["MAX_IMAGE_BYTES"] + 1)
+            if len(data) > config["MAX_IMAGE_BYTES"]:
+                return jsonify(error=size_error), 413
+            if not data or not upload.filename:
+                return jsonify(error="The photo is empty. Choose another."), 400
+            if model not in models:
+                return jsonify(
+                    error="This model is unavailable. Retry or choose a food manually."
+                ), 503
+            ext = upload.filename.lower().rpartition(".")[2]
+            if not any(
+                ext in extensions and upload.mimetype == f"image/{kind.lower()}"
+                for kind, extensions in TYPES.items()
+            ):
+                return jsonify(error="Choose a JPEG, PNG, WebP or BMP."), 422
+            key = cache.key(data, model, upload.mimetype)
+            result = cache.get(key)
+            g.cached = result is not None
+            if result is None:
+                with decode(data, upload.filename, upload.mimetype) as photo:
+                    result = engine.predict(photo, model)
+                cache.put(key, result)
+            g.decision = result["decision"]
+            return jsonify(**result, model=model, cached=g.cached)
+        except ModelUnavailable:
+            return jsonify(error="This model could not load. Retry or select FoodVision Plus."), 503
+        except InvalidImage as exc:
+            return jsonify(error=str(exc)), 422
+        finally:
+            capacity.release()
 
-        except Exception as e:
-            logger.error("Prediction error: %s", str(e), exc_info=True)
-            flash(f'Prediction failed: {str(e)}', 'error')
-            return redirect(url_for('home'))
-
-    @app.route('/about')
-    def about():
-        """About page with project details."""
-        return render_template('about.html')
-
-    @app.route('/api/status')
-    def api_status():
-        """Health check / status endpoint."""
-        return jsonify({
-            'status': 'ok',
-            'redis': redis_cache.get_status(),
-            'models_available': list(app.config['MODEL_PATHS'].keys()),
-            'total_classes': len(app.config['CLASS_LABELS']),
-        })
-
-    # ─── Error Handlers ─────────────────────────────────────────────
-    @app.errorhandler(404)
-    def not_found(error):
-        # Don't flash for favicon, static files, or API requests
-        path = request.path
-        if path.startswith('/static/') or path == '/favicon.ico' or path.startswith('/api/'):
-            return '', 404
-        flash('Page not found.', 'error')
-        return redirect(url_for('landing'))
-
-    @app.errorhandler(413)
-    def file_too_large(error):
-        flash('File too large. Maximum size is 16 MB.', 'error')
-        return redirect(url_for('home'))
-
-    @app.errorhandler(500)
-    def internal_error(error):
-        flash('An internal server error occurred.', 'error')
-        return redirect(url_for('home'))
+    @app.errorhandler(Exception)
+    def error(exc):
+        if isinstance(exc, HTTPException):
+            message = size_error if exc.code == 413 else exc.name
+            return jsonify(error=message), exc.code
+        app.logger.error(
+            "Request failed endpoint=%s reason=%s", request.endpoint, type(exc).__name__
+        )
+        return jsonify(
+            error="We couldn’t complete this request. Retry or choose a food manually."
+        ), 500
 
     return app
 
 
-# ═══════════════════════════════════════════════════════════════════════
-# ENTRY POINT
-# ═══════════════════════════════════════════════════════════════════════
-
 app = create_app()
 
-if __name__ == '__main__':
-    port = int(os.environ.get('PORT', 5000))
-    app.run(
-        host='0.0.0.0',
-        port=port,
-        debug=True,
-    )
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=int(os.getenv("PORT", "5000")), debug=False)

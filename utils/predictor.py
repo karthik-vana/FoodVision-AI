@@ -1,91 +1,70 @@
-"""
-Predictor Module
-Runs inference using a loaded Keras model on preprocessed images.
-"""
+"""Softmax confidence is relative to this vocabulary. Flag weak matches while retaining the first prediction."""
 
 import logging
+
 import numpy as np
 
-logger = logging.getLogger(__name__)
+from config import FOODS, MODEL_NAMES, REFITS
+from utils.model_loader import NONFOOD_START, load
+
+log = logging.getLogger(__name__)
+
+
+def rank(scores, screening):
+    winner = int(screening.argmax())
+    supported = float(screening[: len(FOODS)].sum())
+    if winner >= NONFOOD_START and supported < 0.5:
+        return {"decision": "nonfood", "alternatives": []}
+    # A mixed plate can win a generic screen label. Abstain when the supported
+    # dishes together have less than one fifth of the score.
+    if winner >= len(FOODS) and supported < 0.2:
+        return {"decision": "unsupported", "alternatives": []}
+    order = np.argsort(-scores[: len(FOODS)])[:5]
+    first, second = order[:2]
+    uncertain = (
+        float(scores[first]) < 0.80
+        or scores[first] - scores[second] < 0.15
+        or winner != first
+        or screening[winner] < 0.50
+    )
+    return {
+        "decision": "uncertain" if uncertain else "match",
+        "alternatives": [
+            {"food": FOODS[n], "confidence": round(float(scores[n]), 5)} for n in order
+        ],
+    }
 
 
 class Predictor:
-    """
-    Performs prediction using a Keras model and returns class label + confidence.
-    
-    Attributes:
-        class_labels (list): Ordered list of class names matching model output indices.
-    """
+    def __init__(self, enabled):
+        self.models = {}
+        # Always screen uploads, including when an optional legacy classifier is selected.
+        backbones = {}
+        for key in dict.fromkeys(["clip", *enabled]):
+            if key not in MODEL_NAMES:
+                raise ValueError("Unknown model in configuration")
+            try:
+                if key in REFITS:
+                    origin = REFITS[key][0]
+                    if origin not in backbones:
+                        backbones[origin] = load(origin)
+                    self.models[key] = load(key, backbones[origin])
+                elif key in backbones:
+                    self.models[key] = backbones[key]
+                else:
+                    self.models[key] = load(key, self.models.get("clip"))
+                    backbones[key] = self.models[key]
+            except Exception as exc:  # noqa: BLE001 - framework-specific load failures must preserve manual lookup
+                log.error("Model unavailable key=%s reason=%s", key, type(exc).__name__)
+                if key == "clip":
+                    break
 
-    def __init__(self, class_labels: list):
-        """
-        Constructor — initializes with the ordered class labels.
-        
-        Args:
-            class_labels (list): List of class name strings.
-        
-        Raises:
-            ValueError: If class_labels is empty or not a list.
-        """
-        if not isinstance(class_labels, list) or not class_labels:
-            raise ValueError("class_labels must be a non-empty list.")
-        self.class_labels = class_labels
-        logger.info("Predictor initialized with %d classes.", len(class_labels))
-
-    def predict(self, model, image_tensor: np.ndarray) -> dict:
-        """
-        Run prediction on the given image tensor using the provided model.
-        
-        Args:
-            model: A compiled/loaded Keras model.
-            image_tensor (np.ndarray): Preprocessed image tensor of shape (1, H, W, 3).
-        
-        Returns:
-            dict: {
-                'predicted_class': str,
-                'confidence': float,
-                'class_index': int,
-                'all_probabilities': dict  # top 5 predictions
-            }
-        
-        Raises:
-            ValueError: If model or image_tensor is None/invalid.
-            RuntimeError: If prediction fails.
-        """
-        try:
-            if model is None:
-                raise ValueError("Model cannot be None.")
-            if image_tensor is None or not isinstance(image_tensor, np.ndarray):
-                raise ValueError("image_tensor must be a valid numpy array.")
-
-            # Run inference
-            predictions = model.predict(image_tensor, verbose=0)
-            predicted_index = int(np.argmax(predictions[0]))
-            confidence = float(np.max(predictions[0]))
-            predicted_class = self.class_labels[predicted_index]
-
-            # Get top 5 predictions
-            top_indices = np.argsort(predictions[0])[::-1][:5]
-            top_predictions = {
-                self.class_labels[i]: round(float(predictions[0][i]) * 100, 2)
-                for i in top_indices
-            }
-
-            result = {
-                'predicted_class': predicted_class,
-                'confidence': round(confidence * 100, 2),
-                'class_index': predicted_index,
-                'all_probabilities': top_predictions,
-            }
-
-            logger.info(
-                "Prediction: %s (%.2f%% confidence).",
-                predicted_class, confidence * 100
-            )
-            return result
-
-        except ValueError:
-            raise
-        except Exception as e:
-            logger.error("Prediction failed: %s", str(e))
-            raise RuntimeError(f"Prediction error: {str(e)}") from e
+    def predict(self, image, key):
+        if key in ("foodvision", "plus"):
+            scores, gate = self.models[key].both(image)
+            return rank(scores, gate)
+        gate = self.models["clip"](image)
+        if key == "clip" or (gate.argmax() >= NONFOOD_START and gate[: len(FOODS)].sum() < 0.5):
+            return rank(gate, gate)
+        scores = self.models[key](image)
+        return rank(scores, gate)

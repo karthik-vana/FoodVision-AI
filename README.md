@@ -1,176 +1,99 @@
 ---
 title: FoodVision AI
 emoji: 🥝
-colorFrom: indigo
-colorTo: blue
+colorFrom: green
+colorTo: yellow
 sdk: docker
 app_port: 7860
 pinned: true
 ---
 
-<div align="center">
-
-<img src="https://cdn.dribbble.com/users/2208826/screenshots/6584282/artificial_intelligence_food.gif" alt="FoodVision AI Banner" width="800" style="border-radius: 10px; box-shadow: 0 10px 20px rgba(0,0,0,0.15); margin-bottom: 30px;">
-
 # FoodVision AI
-**Enterprise-Grade Deep Learning Engine for Dietary & Nutritional Analysis**
 
-<br>
+[Open FoodVision](https://foodvision-ai.vercel.app)
 
-<a href="https://huggingface.co/spaces/karthik-vana1/FoodVision-AI">
-  <img src="https://img.shields.io/badge/LIVE_DEMO-Hugging_Face-000000?style=for-the-badge&logo=huggingface&logoColor=white" alt="Live Demo" height="40">
-</a>
+Photograph one dish, check the suggested food and enter the weight you ate. FoodVision recognizes 34 foods and calculates estimated energy, macronutrients and micronutrients. The food library works without a photo. Camera access requires HTTPS or localhost.
 
-<br><br>
+The model can misidentify food, even at high confidence. It cannot infer portion weight, allergens, hidden ingredients or medical suitability. Check the dish and recipe assumptions before using a result.
 
-<img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
-<img src="https://img.shields.io/badge/TensorFlow-2.16.2-FF6F00?style=flat-square&logo=tensorflow&logoColor=white" alt="TensorFlow">
-<img src="https://img.shields.io/badge/Flask-3.1.0-000000?style=flat-square&logo=flask&logoColor=white" alt="Flask">
-<img src="https://img.shields.io/badge/Redis-5.0-DC382D?style=flat-square&logo=redis&logoColor=white" alt="Redis">
-<img src="https://img.shields.io/badge/Docker-Ready-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker">
+[Release evidence](docs/validation.md) · [Deployment and rollback](docs/operations.md) · [Class order](data/labels.json) · [Evaluation sources](docs/evaluation.json)
 
-</div>
+## Choose a model or try the photo library
 
-<hr width="100%" size="2">
+Open **Food library → Try photos**, find a dish and tap any of its ten examples or drag it to the drop zone. The 340 examples are served locally with author and license links. Use the photo review screen to choose a model, then press **Analyze photo**. Change models after a scan to run the same image again. Each analysis sends only the image and model key. Choosing **Nutrition** still supports manual lookup.
 
-## Table of Contents
+- **FoodVision Plus** is the default. It combines a CLIP center crop and the full photo from SigLIP 2. It ranked 51 of 68 held-out photos correctly, compared with 49 for the earlier FoodVision classifier.
+- **FoodVision** runs the earlier CLIP classifier, trained on 512 photos. **CLIP ViT-B/32** uses the original text descriptions alone.
+- **Original networks** includes VGG16, ResNet50 and Custom CNN. The menu also lists retrained classifiers that improved first-choice accuracy on both evaluation sets. The older networks are included for comparison. They are less reliable on new photos.
 
-- [Project Overview](#project-overview)
-- [System Architecture](#system-architecture)
-- [Deep Learning Models](#deep-learning-models)
-- [Dataset Specifications](#dataset-specifications)
-- [Installation & Quick Start](#installation--quick-start)
-- [Hugging Face Deployment](#hugging-face-deployment)
-- [Author & License](#author--license)
+The highest-scoring supported dish opens immediately with its nutrition estimate, even on a weak match. **Other predictions** and **Change food** remain available. Screening can still decline unrelated photos. The percentage is a model score for the photo. It cannot guarantee the result. See [About](https://foodvision-ai.vercel.app/about) for the development story and [the model report](docs/recognition.md) for measurements and limitations.
 
-<hr width="100%" size="2">
+## Run locally
 
-## Project Overview
+Use Python 3.12 on Linux. The default inference path needs a CPU, roughly 235 MiB of local model storage and no API key. The first setup fetches two public, revision-pinned ONNX encoders. A checksum failure stops the download.
 
-FoodVision AI is an end-to-end computer vision pipeline designed to automate the analytical phase of dietary tracking. By applying state-of-the-art Convolutional Neural Networks (CNNs) directly to food imagery, the system reduces the time-to-insight from manual logging to milliseconds of automated inference.
-
-**Core Capabilities:**
-- **Real-Time Classification:** Identifies 34 distinct food categories with high precision.
-- **Nutritional Inference:** Automatically maps predictions against a rigorous JSON datastore to return macro and micro-nutrients (Calories, Proteins, Carbs, Fats, Fiber, Vitamins).
-- **Sub-10ms Caching:** Incorporates an in-memory Redis layer to hash incoming byte streams, bypassing redundant compute for identical image payloads.
-- **Production-Ready UI:** Features a completely responsive, Glassmorphism-inspired interface with fluid transitions and dynamic analytics dashboards.
-
-<br>
-
-## System Architecture
-
-The application adopts a decoupled, Service-Oriented Architecture (SOA). Heavy machine learning inferences are strictly isolated from the edge API layer.
-
-```mermaid
-graph TD;
-    Client((Client App)) -->|HTTP POST| Proxy[Gunicorn WSGI];
-    Proxy --> API[Flask API];
-    API --> Cache[(Redis Cluster)];
-    Cache -- "Cache Hit (O(1))" --> API;
-    Cache -- "Cache Miss" --> Preprocessor[Tensor Preprocessor];
-    Preprocessor --> Inference((ResNet50 Engine));
-    Inference --> Datastore[(Nutrition JSON)];
-    Datastore --> API;
-    API --> Client;
-```
-
-**Architectural Highlights:**
-- **Synchronous ML Inference Handling:** Gunicorn manages worker threads to ensure heavy TensorFlow loads do not block the main event loop.
-- **In-Memory Operations:** Uploaded images are kept entirely in memory (`io.BytesIO`), completely preventing I/O disk bottlenecks and enabling seamless horizontal scaling.
-
-<br>
-
-## Deep Learning Models
-
-To establish the efficacy of Transfer Learning, three independent neural network architectures were implemented, evaluated, and deployed. Users can seamlessly toggle between models at runtime.
-
-| Architecture | Accuracy Focus | Inference Speed | Technical Summary |
-| :--- | :--- | :--- | :--- |
-| **Custom CNN** | Baseline (`24%`) | Ultra-Fast | Validates the complexity of the dataset. Flat dense layers easily succumb to overfitting without extensive parameters. |
-| **VGG16** | Moderate (`51%`) | Standard | Transfer learning utilizing a frozen ImageNet convolutional base, applying a custom global average pooling classifier. |
-| **ResNet50** | Production (`Best`) | Optimal | Employs identity shortcut connections resolving gradient degradation in deep layers. **Flagship production model.** |
-
-<br>
-
-## Dataset Specifications
-
-The neural networks were trained from scratch on a specialized, heavily augmented dataset resolving real-world lighting conditions, scaling variations, and intricate plating presentations.
-
-- **Classes:** 34 total categories.
-- **Scope:** *Pizza, Burger, Sushi, Butter Naan, Chicken Curry, Masala Dosa, Chole Bhature, Cheesecake, Taco, Sushi, Chai, Jalebi*, and 22 more.
-- **Input Dimension:** Strict `(224, 224, 3)` RGB Tensor matrices.
-- **Augmentation Matrices:** Rotational boundary shifts, horizontal flipping, dynamic zooming, width/height axis transformations.
-
-<br>
-
-## Installation & Quick Start
-
-Deploying FoodVision AI locally requires a standard machine learning environment setup.
-
-### 1. Prerequisites
-- **Python 3.10+**
-- **Git** & **Git LFS** (Crucial for fetching proprietary `.h5` model files)
-- **Redis Server** (Optional for memory caching)
-
-### 2. Environment Initialization
 ```bash
-# Clone the repository via Git LFS
-git lfs install
-git clone https://huggingface.co/spaces/karthik-vana1/FoodVision-AI
+git clone https://github.com/karthik-vana/FoodVision-AI.git
 cd FoodVision-AI
-
-# Track binary blobs
-git lfs track "*.h5"
-
-# Initialize the Virtual Environment
-python -m venv .venv
-
-# Windows Environment Activation
-.venv\Scripts\activate
-
-# UNIX Environment Activation
+git switch release/foodvision-reliability  # until merged
+python3.12 -m venv .venv
 source .venv/bin/activate
+python -m pip install --require-hashes -r requirements.lock
+python -m pip check
+python -m scripts.fetch clip siglip
+gunicorn app:app --bind 127.0.0.1:3000 --workers 1 --threads 4 --timeout 90
 ```
 
-### 3. Dependencies & Execution
+Open [localhost on port 3000](http://127.0.0.1:3000/). Try a sample, drop a photo or choose **Food library**. Samples run through the same classifier. Adjust the serving from 1 to 2,000 whole grams. **Change food** preserves that weight. **Sources & recipe assumptions** links to the reference foods.
+
+## How it works
+
+1. The browser checks dimensions, lighting and detail, then previews a local object URL. Only analysis sends a photo. The server validates one still JPEG, PNG, WebP or BMP in memory, checks its actual format, applies EXIF orientation and enforces pixel and size limits.
+2. The default model warms both image encoders once. CLIP and SigLIP 2 score a vocabulary of 34 dishes, 11 other food descriptions and 16 non-food descriptions. A trained classifier reranks the supported dishes. The original networks share the CLIP screen. Their sessions load on first use. On Vercel only, those networks download from an immutable project revision and are verified before loading. Docker bundles them.
+3. The API returns a decision and up to five model scores. Confidence is relative to this vocabulary. Nutrition and manual corrections run in the browser from the same [catalog](data/nutrition.json). The app saves only the theme preference on the device. The server neither stores uploaded files nor sends photos back in responses.
+4. Optional Redis holds signed, short-lived prediction summaries. With Redis disabled or unavailable, the service computes predictions locally. No external inference API or analytics service is required.
+
+## HTTP interface
+
+| Route | Contract |
+| --- | --- |
+| GET / | Analyzer, library, camera and help. Existing /home and /about links still work. |
+| GET /api/foods | Foods keyed by slug, per-100 g nutrients, sources, loaded models and configured default |
+| POST /predict | Multipart field `image`, optional `model`. Returns JSON with `decision`, `model`, `cached` and `alternatives` containing food slugs and confidence scores. |
+| GET /health | Process liveness |
+| GET /ready or /api/status | 200 when the default classifier and screening model are loaded, otherwise 503 |
+| GET /metrics | Aggregate process metrics. Requires a configured bearer token. |
+
 ```bash
-# Install exact specifications
-pip install -r requirements.txt
-
-# Launch WSGI Core
-python app.py
+curl -fsS http://127.0.0.1:3000/ready
+curl -fsS -F image=@static/images/classes/pizza.jpg http://127.0.0.1:3000/predict
+python -m scripts.release --smoke-local 3000
 ```
-*The application interface will automatically mount locally at `http://localhost:5000`.*
 
-<br>
+Decisions are `match`, `uncertain`, `unsupported` and `nonfood`. The first two display the top result immediately. The last two carry no alternatives. API clients upgrading from the original HTML results page must consume JSON and obtain nutrition from /api/foods. Check [limits and errors](docs/operations.md) before integrating.
 
-## Hugging Face Deployment
+## Verify changes
 
-The repository architecture is strictly formatted for zero-configuration deployment via Hugging Face Spaces using the **Docker SDK**.
+The browser suite starts its own local Gunicorn process. Use Node 24 with the Python environment active. Install the browser system libraries only on a suitable test machine.
 
-- **Security Compliance:** Implements unprivileged `useradd` executions mitigating root-access vulnerabilities.
-- **Git Xet Protocol:** Utilizes Hugging Face's Git Xet standard, securely orchestrating the `> 400MB` model weights transfer via LFS pointers instead of standard Git blobs.
-- **Optimized Framework:** Dockerfile enforces `PYTHONUNBUFFERED=1` and strips `.pyc` caching to maximize continuous integration velocities.
+```bash
+python -m unittest discover -s tests -v
+npm ci --ignore-scripts
+npm audit --audit-level=high
+npx playwright install --with-deps chromium firefox webkit
+npm test
+# With a separate local instance running on port 3000
+python -m scripts.load_test --port 3000
+node scripts/vitals.cjs
+```
 
-<br>
+See [validation](docs/validation.md) for the independent model comparison, historical reports, licensed image manifest, nutrition rebuild, measurement protocol and known gaps. The application ships compact CPU exports of the three original networks. To regenerate them, install `requirements-ml.txt` in an isolated environment, run `python -m scripts.fetch vgg16 resnet custom_cnn`, then run `python -m scripts.export_cnn`. Verify the digests in config.py before publishing. TensorFlow is only used in the original training and historical benchmark tools.
 
-## Author & License
+## Credits
 
-<div align="center">
+Created by [Karthik Vana](https://github.com/karthik-vana) for the Viharatech EdTech engineering initiative. All rights reserved for the original project. Third-party materials retain their own terms.
 
-<img src="https://github.com/karthik-vana.png" width="90" style="border-radius: 50%; border: 2px solid #3776AB; margin-bottom: 10px;">
-
-**Karthik Vana**  
-*Data Engineer | AI Engineer*
-
-<a href="https://github.com/karthik-vana"><img src="https://img.shields.io/badge/GitHub-Profile-181717?style=flat-square&logo=github" alt="GitHub"></a>
-<a href="https://huggingface.co/karthik-vana1"><img src="https://img.shields.io/badge/HuggingFace-Profile-FFD21E?style=flat-square&logo=huggingface&logoColor=black" alt="HuggingFace"></a>
-
-<br><br>
-
-> *Architecting intelligent, predictive pipelines that bridge determinism and probability.*
-
-<br>
-
-*Developed securely as a capstone delivery for the Viharatech EdTech engineering initiative. All rights reserved.*
-</div>
+- [OpenAI CLIP](https://github.com/openai/CLIP) and [Xenova ONNX conversion](https://huggingface.co/Xenova/clip-vit-base-patch32) under the MIT license. The image encoder downloads separately. The trained classifier is in data/foodvision.npy.
+- [Google SigLIP 2](https://huggingface.co/google/siglip2-base-patch16-224) and the [ONNX conversion](https://huggingface.co/onnx-community/siglip2-base-patch16-224-ONNX) are licensed under Apache 2.0. The text encoder is used offline.
+- USDA FoodData Central, SR Legacy, April 2018. Public-domain reference data. Recipe weights are project assumptions.
+- Local [DM Sans](static/fonts/OFL.txt), [Lora](static/fonts/OFL-Lora.txt) and [Lucide](static/LUCIDE-LICENSE.txt) assets. The hero and some sample illustrations were AI-generated. The evaluation uses separate photographs from Wikimedia Commons. The training and holdout manifests include credits. Gallery credits are linked inside each dish and recorded in its static/gallery folder. The original evaluation manifest links to the Commons source pages.

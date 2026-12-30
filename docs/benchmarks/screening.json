@@ -1,0 +1,27 @@
+{
+  "food": {
+    "match": {
+      "samples": 29,
+      "top_five": 29,
+      "top_one": 28
+    },
+    "uncertain": {
+      "samples": 30,
+      "top_five": 25,
+      "top_one": 15
+    },
+    "unsupported": {
+      "samples": 5,
+      "top_five": 0,
+      "top_one": 0
+    }
+  },
+  "nonfood": {
+    "nonfood": {
+      "samples": 15
+    },
+    "uncertain": {
+      "samples": 3
+    }
+  }
+}

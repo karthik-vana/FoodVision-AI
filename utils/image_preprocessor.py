@@ -1,121 +1,56 @@
-"""
-Image Preprocessor Module
-Handles image loading, resizing, normalization, and tensor conversion.
-"""
+"""Validate before pixel allocation. The same transforms are used in evaluation and serving."""
 
-import logging
+from io import BytesIO
+
 import numpy as np
+from PIL import Image, ImageOps
 
-logger = logging.getLogger(__name__)
+TYPES = {"JPEG": ("jpg", "jpeg"), "PNG": ("png",), "WEBP": ("webp",), "BMP": ("bmp",)}
+MAX_PIXELS = 16_000_000
 
 
-class ImagePreprocessor:
-    """
-    Preprocesses uploaded images for model inference.
-    
-    Attributes:
-        target_size (tuple): Target image dimensions (width, height).
-    """
+class InvalidImage(ValueError):
+    pass
 
-    def __init__(self, target_size: tuple = (224, 224)):
-        """
-        Constructor — initializes the target image size.
-        
-        Args:
-            target_size (tuple): Desired output dimensions, default (224, 224).
-        
-        Raises:
-            ValueError: If target_size is not a tuple of two positive integers.
-        """
-        if (not isinstance(target_size, tuple) or len(target_size) != 2
-                or not all(isinstance(d, int) and d > 0 for d in target_size)):
-            raise ValueError("target_size must be a tuple of two positive integers.")
-        self.target_size = target_size
-        logger.info("ImagePreprocessor initialized with target_size=%s.", target_size)
 
-    def preprocess(self, image_path: str, target_size: tuple = None) -> np.ndarray:
-        """
-        Load and preprocess an image from file path.
-        
-        Args:
-            image_path (str): Absolute path to the uploaded image file.
-            target_size (tuple, optional): Target size override. Defaults to self.target_size.
-        
-        Returns:
-            np.ndarray: Preprocessed image tensor of shape (1, H, W, 3).
-        
-        Raises:
-            FileNotFoundError: If the image file does not exist.
-            ValueError: If the file is not a valid image.
-            RuntimeError: If preprocessing fails.
-        """
-        try:
-            import os
-            if not os.path.exists(image_path):
-                raise FileNotFoundError(f"Image file not found: {image_path}")
+def decode(data, filename, mime):
+    try:
+        with Image.open(BytesIO(data), formats=list(TYPES)) as img:
+            ext = filename.lower().rpartition(".")[2]
+            if ext not in TYPES[img.format] or mime != Image.MIME[img.format]:
+                raise InvalidImage(
+                    "File type and image contents disagree. Export a fresh JPEG or PNG."
+                )
+            if min(img.size) < 64 or max(img.size) > 8192 or img.width * img.height > MAX_PIXELS:
+                raise InvalidImage("Use a photo at least 64 px per side and up to 16 megapixels.")
+            if getattr(img, "is_animated", False):
+                raise InvalidImage("Choose one still image instead of an animation.")
+            img.verify()
+        with Image.open(BytesIO(data), formats=list(TYPES)) as img:
+            return ImageOps.exif_transpose(img).convert("RGB")
+    except InvalidImage:
+        raise
+    except (OSError, ValueError, SyntaxError, Image.DecompressionBombError, OverflowError) as exc:
+        raise InvalidImage("Cannot read this photo. Try a JPEG, PNG, WebP or BMP.") from exc
 
-            from tensorflow.keras.preprocessing.image import load_img, img_to_array
 
-            # Use override if provided
-            size = target_size if target_size else self.target_size
-
-            # Load and resize image
-            img = load_img(image_path, target_size=size)
-            logger.info("Image loaded and resized to %s.", size)
-
-            # Convert to numpy array
-            img_array = img_to_array(img)
-
-            # Normalize pixel values to [0, 1]
-            img_array = img_array / 255.0
-
-            # Add batch dimension → (1, H, W, 3)
-            img_tensor = np.expand_dims(img_array, axis=0)
-
-            logger.info("Image preprocessed successfully. Shape: %s", img_tensor.shape)
-            return img_tensor
-
-        except (FileNotFoundError, ValueError):
-            raise
-        except Exception as e:
-            logger.error("Image preprocessing failed: %s", str(e))
-            raise RuntimeError(f"Failed to preprocess image: {str(e)}") from e
-
-    def preprocess_from_bytes(self, image_bytes: bytes, target_size: tuple = None) -> np.ndarray:
-        """
-        Preprocess an image directly from bytes (for in-memory processing).
-        
-        Args:
-            image_bytes (bytes): Raw image bytes.
-            target_size (tuple, optional): Target size override (H, W). Defaults to self.target_size.
-        
-        Returns:
-            np.ndarray: Preprocessed image tensor of shape (1, H, W, 3).
-        
-        Raises:
-            ValueError: If image bytes are invalid.
-            RuntimeError: If preprocessing fails.
-        """
-        try:
-            from io import BytesIO
-            from PIL import Image
-
-            if not image_bytes:
-                raise ValueError("Empty image bytes received.")
-
-            size = target_size if target_size else self.target_size
-
-            img = Image.open(BytesIO(image_bytes)).convert('RGB')
-            img = img.resize(size)
-
-            img_array = np.array(img, dtype=np.float32) / 255.0
-            img_tensor = np.expand_dims(img_array, axis=0)
-
-            logger.info("Image from bytes preprocessed. Shape: %s", img_tensor.shape)
-            return img_tensor
-
-        except ValueError:
-            raise
-        except Exception as e:
-            logger.error("Bytes preprocessing failed: %s", str(e))
-            raise RuntimeError(f"Failed to preprocess image bytes: {str(e)}") from e
+def preprocess(image, key):
+    if key == "siglip":
+        # SigLIP 2 uses the whole frame, RGB scaled to [-1, 1].
+        resized = image.resize((224, 224), Image.Resampling.BILINEAR)
+        x = np.asarray(resized, dtype=np.float32) / 127.5 - 1
+        return np.ascontiguousarray(x.transpose(2, 0, 1)[None])
+    if key == "clip":
+        # CLIP: bicubic short-edge resize, center crop and channel normalization.
+        crop = ImageOps.fit(image, (224, 224), Image.Resampling.BICUBIC)
+        x = np.asarray(crop, dtype=np.float32) / 255
+        x -= np.float32([0.48145466, 0.4578275, 0.40821073])
+        x /= np.float32([0.26862954, 0.26130258, 0.27577711])
+        return np.ascontiguousarray(x.transpose(2, 0, 1)[None])
+    # flow_from_directory used nearest-neighbor resizing in all three trainers.
+    x = np.asarray(image.resize((256, 256), Image.Resampling.NEAREST), dtype=np.float32)[None]
+    if key == "resnet":
+        return x[..., ::-1] - np.float32([103.939, 116.779, 123.68])
+    if key in ("vgg16", "custom_cnn"):
+        return x / 255
+    raise ValueError("Unknown model")
