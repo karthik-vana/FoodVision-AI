@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const axe = require('axe-core');
+const fs = require('node:fs');
 
 async function audit(page) {
   if (!(await page.evaluate(() => !!window.axe))) await page.evaluate(axe.source);

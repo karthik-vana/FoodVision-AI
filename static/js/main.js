@@ -375,8 +375,8 @@ function recalculate() {
   const valid = amount.checkValidity();
   $('range').hidden = valid;
   $('values').hidden = !valid;
-  $('less').disabled = !valid || amount.valueAsNumber === 1;
-  $('more').disabled = !valid || amount.valueAsNumber === 2000;
+  $('less').disabled = amount.valueAsNumber === 1;
+  $('more').disabled = amount.valueAsNumber === 2000;
   if (!valid) return;
   const values = activeFood.per_100g;
   const grams = amount.valueAsNumber / 100;
