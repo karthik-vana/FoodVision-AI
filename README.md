@@ -10,7 +10,7 @@ pinned: true
 
 # FoodVision AI
 
-[Open FoodVision](https://foodvision-ai.vercel.app)
+**[Try FoodVision on Hugging Face](https://karthik-vana1-foodvision-ai.hf.space/)** · **[Try FoodVision on Vercel](https://foodvision-ai.vercel.app/)**
 
 Photograph one dish, check the suggested food and enter the weight you ate. FoodVision recognizes 34 foods and calculates estimated energy, macronutrients and micronutrients. The food library works without a photo. Camera access requires HTTPS or localhost.
 
