@@ -1,0 +1,71 @@
+name: Verify FoodVision
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      space_sha:
+        description: Existing Space commit to update after passing checks. Leave empty to only verify.
+        type: string
+        required: false
+permissions:
+  contents: read
+concurrency:
+  group: foodvision-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: |
+          python -m pip install --require-hashes -r requirements.lock
+          python -m pip check
+          python -m scripts.fetch clip
+          python -m unittest discover -s tests -v
+      - run: |
+          npm ci --ignore-scripts
+          npm audit --audit-level=high
+          npx playwright install --with-deps chromium firefox webkit
+          npm test
+      - name: Audit runtime dependencies
+        # Current Pillow ImageMath issue is outside the allowed formats and operations.
+        # Remove this one advisory exception when the upstream fix ships.
+        run: |
+          pipx run pip-audit --disable-pip --no-deps -r requirements.lock --ignore-vuln CVE-2026-137940
+      - name: Build and exercise the non-root image
+        run: |
+          docker build -t foodvision:test .
+          docker run -d --name fv -p 127.0.0.1:7860:7860 foodvision:test
+          curl --retry 12 --retry-delay 3 --retry-all-errors -fsS http://127.0.0.1:7860/ready
+          python -m scripts.release --smoke-local 7860
+          python -m scripts.load_test
+  deploy:
+    needs: test
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.space_sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install huggingface-hub==1.33.0
+      - run: python -m scripts.release --deploy "$SPACE_SHA"
+        env:
+          SPACE_SHA: ${{ inputs.space_sha }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
