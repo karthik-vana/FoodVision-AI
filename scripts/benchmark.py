@@ -99,7 +99,7 @@ def run(key, folder):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("model", choices=ARTIFACTS)
+    parser.add_argument("model", choices=[*ARTIFACTS, "foodvision"])
     parser.add_argument("--images", type=Path, default=ROOT / ".cache/evaluation")
     args = parser.parse_args()
     run(args.model, args.images)

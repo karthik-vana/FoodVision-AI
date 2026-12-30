@@ -8,6 +8,7 @@ from PIL import Image
 from config import ARTIFACTS, FOODS, ROOT
 from scripts.fetch import verify
 from utils.image_preprocessor import preprocess
+from utils.transfer import classify, encoder, softmax, weights
 
 PROMPTS_SHA = "cab79372c9793d4526fa32392426668c908c4f30f6123c3b84e07aa99ff82181"
 OTHER_START = len(FOODS)
@@ -26,28 +27,39 @@ def probabilities(values, size):
     return scores
 
 
-def load(key):
-    name, digest = ARTIFACTS[key]
-    path = ROOT / name
-    verify(path, digest)
-    if key == "clip":
-        import onnxruntime as ort
+class VisionClassifier:
+    """Keep one copy of the encoder for both models."""
 
-        ort.disable_telemetry_events()
-        options = ort.SessionOptions()
-        options.intra_op_num_threads = 2
-        options.inter_op_num_threads = 1
-        path_text = ROOT / "data/prompts.npy"
-        verify(path_text, PROMPTS_SHA)
-        vocabulary = np.load(path_text, allow_pickle=False)
-        session = ort.InferenceSession(str(path), options, providers=["CPUExecutionProvider"])
+    def __init__(self, base=None):
+        if base is None:
+            path = ROOT / "data/prompts.npy"
+            verify(path, PROMPTS_SHA)
+            self.vocabulary = np.load(path, allow_pickle=False)
+            self.embed = encoder()
+            self.head = None
+        else:
+            self.vocabulary = base.vocabulary
+            self.embed = base.embed
+            self.head = weights()
 
-        def predict(image):
-            (vector,) = session.run(["image_embeds"], {"pixel_values": preprocess(image, key)})
-            logits = vocabulary @ (vector[0] / np.linalg.norm(vector[0])) * 100
-            exp = np.exp(logits - logits.max())
-            return probabilities(exp / exp.sum(), 61)
+    def both(self, image):
+        vector = self.embed(image)
+        gate = probabilities(softmax(self.vocabulary @ vector * 100), 61)
+        if self.head is None:
+            return gate, gate
+        return probabilities(classify(self.head, vector, gate), 61), gate
+
+    def __call__(self, image):
+        return self.both(image)[0]
+
+
+def load(key, base=None):
+    if key in ("clip", "foodvision"):
+        predict = VisionClassifier((base or VisionClassifier()) if key == "foodvision" else None)
     else:
+        name, digest = ARTIFACTS[key]
+        path = ROOT / name
+        verify(path, digest)
         os.environ.setdefault("TF_ENABLE_ONEDNN_OPTS", "0")
         os.environ.setdefault("TF_NUM_INTRAOP_THREADS", "2")
         os.environ.setdefault("TF_NUM_INTEROP_THREADS", "1")

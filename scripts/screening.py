@@ -13,13 +13,13 @@ from utils.model_loader import load
 from utils.predictor import rank
 
 
-def summarize(folder):
-    predict = load("clip")
+def summarize(folder, key="clip"):
+    predict = load(key)
     groups = {}
     for label, path in dataset(folder):
         with Image.open(path) as source:
-            scores = predict(source.convert("RGB"))
-        result = rank(scores, scores)
+            scores, gate = predict.both(source.convert("RGB"))
+        result = rank(scores, gate)
         group = "nonfood" if label == "nonfood" else "food"
         counts = groups.setdefault(group, {}).setdefault(result["decision"], Counter())
         counts["samples"] += 1
@@ -33,4 +33,6 @@ def summarize(folder):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--images", type=Path, default=ROOT / ".cache/evaluation")
-    print(json.dumps(summarize(parser.parse_args().images), indent=2, sort_keys=True))
+    parser.add_argument("--model", choices=["clip", "foodvision"], default="clip")
+    args = parser.parse_args()
+    print(json.dumps(summarize(args.images, args.model), indent=2, sort_keys=True))

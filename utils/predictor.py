@@ -14,15 +14,15 @@ def rank(scores, screening):
     winner = int(screening.argmax())
     if winner >= NONFOOD_START:
         return {"decision": "nonfood", "alternatives": []}
-    if winner >= len(FOODS):
+    if winner >= len(FOODS) and float(screening[: len(FOODS)].sum()) < 0.5:
         return {"decision": "unsupported", "alternatives": []}
     order = np.argsort(-scores[: len(FOODS)])[:5]
     first, second = order[:2]
     uncertain = (
-        float(scores[first]) < 0.5
+        float(scores[first]) < 0.80
         or scores[first] - scores[second] < 0.15
         or winner != first
-        or screening[winner] < 0.35
+        or screening[winner] < 0.50
     )
     return {
         "decision": "uncertain" if uncertain else "match",
@@ -40,13 +40,18 @@ class Predictor:
             if key not in MODEL_NAMES:
                 raise ValueError("Unknown model in configuration")
             try:
-                self.models[key] = load(key)
+                self.models[key] = load(key, self.models.get("clip"))
             except Exception as exc:  # noqa: BLE001 - framework-specific load failures must preserve manual lookup
                 log.error("Model unavailable key=%s reason=%s", key, type(exc).__name__)
                 if key == "clip":
                     break
 
     def predict(self, image, key):
+        if key == "foodvision":
+            scores, gate = self.models[key].both(image)
+            return rank(scores, gate)
         gate = self.models["clip"](image)
-        scores = gate if key == "clip" or gate.argmax() >= len(FOODS) else self.models[key](image)
+        if key == "clip" or gate.argmax() >= NONFOOD_START:
+            return rank(gate, gate)
+        scores = self.models[key](image)
         return rank(scores, gate)

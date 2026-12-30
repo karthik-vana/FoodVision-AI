@@ -6,6 +6,7 @@ ROOT = Path(__file__).resolve().parent
 LABELS = tuple(json.loads((ROOT / "data/labels.json").read_text()))
 FOODS = tuple(name.lower().replace(" ", "_") for name in LABELS)
 MODEL_NAMES = {
+    "foodvision": "FoodVision · trained on 34 dishes",
     "clip": "CLIP ViT-B/32",
     "vgg16": "VGG16",
     "resnet": "ResNet50",
@@ -40,7 +41,7 @@ class Config:
     MAX_CONTENT_LENGTH = MAX_IMAGE_BYTES + 64 * 1024
     MAX_FORM_PARTS = 2
     MAX_FORM_MEMORY_SIZE = 256 * 1024
-    MODEL = os.getenv("FOOD_MODEL", "clip")
+    MODEL = os.getenv("FOOD_MODEL", "foodvision")
     ENABLED_MODELS = tuple(filter(None, os.getenv("ENABLED_MODELS", "").split(",")))
     REDIS_URL = os.getenv("REDIS_URL")
     CACHE_KEY = os.getenv("CACHE_KEY")
