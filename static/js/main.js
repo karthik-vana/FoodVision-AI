@@ -179,7 +179,9 @@ function inspect(img) {
 }
 async function prepare(file, automatic = false) {
   if (!formats[file.type]) return notice('Choose a JPEG, PNG, WebP or BMP file.');
-  if (!file.size || file.size > 10 * 1024 * 1024) return notice('Choose a non-empty photo up to 10 MB.');
+  const limit = Number(document.body.dataset.limit);
+  if (!file.size || file.size > limit * 1024 * 1024)
+    return notice(`Choose a non-empty photo up to ${limit} MB.`);
   cancelPending();
   const version = revision;
   const url = URL.createObjectURL(file);

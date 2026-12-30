@@ -14,7 +14,7 @@
   <script src="/static/js/theme.js"></script>
   <script src="/static/js/main.js" defer></script>
 </head>
-<body>
+<body data-limit="{{ config.MAX_IMAGE_MB }}">
   <a class="skip" href="#main">Skip to analyzer</a>
   <header><div class="frame top">
     <a class="brand" href="/">
@@ -46,7 +46,7 @@
           <button class="btn lime" data-upload>{{ icon('upload') }}Upload photo</button>
           <button class="btn outline" id="snap">{{ icon('camera') }}Use camera</button>
         </div>
-        <div class="hint">Or drag and drop an image <span>·</span> Up to 10 MB</div>
+        <div class="hint">Or drag and drop an image <span>·</span> Up to {{ config.MAX_IMAGE_MB }} MB</div>
       </div>
     </section>
     <section id="workspace" hidden aria-label="Meal analysis">
@@ -124,7 +124,7 @@
   <dialog id="help" aria-labelledby="helpTitle">
     <div class="section-head"><h2 id="helpTitle">How it works</h2><button class="icon-btn" data-close aria-label="Close guide">{{ icon('x') }}</button></div>
     <h3>{{ icon('camera') }}Start with one dish</h3>
-    <p>Center the food in good light. Use a still JPEG, PNG, WebP or BMP up to 10 MB and 16 megapixels. The scanner checks the photo before you send it.</p>
+    <p>Center the food in good light. Use a still JPEG, PNG, WebP or BMP up to {{ config.MAX_IMAGE_MB }} MB and 16 megapixels. The scanner checks the photo before you send it.</p>
     <h3>{{ icon('scan-line') }}Check the match</h3>
     <p>FoodVision compares your photo with 34 dishes. Confidence is a model score, not verified accuracy. Similar foods and mixed plates can confuse it. Change the food if the suggestion is wrong.</p>
     <h3>{{ icon('salad') }}Adjust your portion</h3>

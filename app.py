@@ -32,6 +32,7 @@ def create_app(config_class=Config, *, predictor=None):
     if config["TRUSTED_PROXY_HOPS"]:
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=config["TRUSTED_PROXY_HOPS"])
 
+    size_error = f"Choose a photo up to {config['MAX_IMAGE_MB']} MB."
     foods = catalog()
     default = config["MODEL"]
     engine = predictor or Predictor((default, *config["ENABLED_MODELS"]))
@@ -132,7 +133,7 @@ def create_app(config_class=Config, *, predictor=None):
                 return jsonify(error="Choose a listed model."), 400
             data = upload.read(config["MAX_IMAGE_BYTES"] + 1)
             if len(data) > config["MAX_IMAGE_BYTES"]:
-                return jsonify(error="Choose a photo under 10 MB."), 413
+                return jsonify(error=size_error), 413
             if not data or not upload.filename:
                 return jsonify(error="The photo is empty. Choose another."), 400
             if model not in models:
@@ -162,7 +163,7 @@ def create_app(config_class=Config, *, predictor=None):
     @app.errorhandler(Exception)
     def error(exc):
         if isinstance(exc, HTTPException):
-            message = "Choose a photo under 10 MB." if exc.code == 413 else exc.name
+            message = size_error if exc.code == 413 else exc.name
             return jsonify(error=message), exc.code
         app.logger.error(
             "Request failed endpoint=%s reason=%s", request.endpoint, type(exc).__name__
