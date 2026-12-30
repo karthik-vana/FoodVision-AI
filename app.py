@@ -36,7 +36,8 @@ def create_app(config_class=Config, *, predictor=None):
     foods = catalog()
     default = config["MODEL"]
     engine = predictor or Predictor((default, *config["ENABLED_MODELS"]))
-    models = {key: MODEL_NAMES[key] for key in engine.models}
+    models = {key: name for key, name in MODEL_NAMES.items() if key in engine.models}
+    app.json.sort_keys = False
     cache = RedisCache(config["REDIS_URL"], config["CACHE_KEY"])
     monitor = Monitor()
     capacity = BoundedSemaphore(2)

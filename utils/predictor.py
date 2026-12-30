@@ -1,4 +1,4 @@
-"""Softmax confidence is relative to this vocabulary. Require confirmation on weak matches."""
+"""Softmax confidence is relative to this vocabulary. Flag weak matches while retaining the first prediction."""
 
 import logging
 

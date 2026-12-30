@@ -14,7 +14,7 @@ from PIL import Image
 from werkzeug.datastructures import MultiDict
 
 from app import app, create_app
-from config import FOODS, LABELS, ROOT, Config
+from config import FOODS, LABELS, MODEL_NAMES, ROOT, Config
 from scripts.benchmark import evaluate
 from scripts.fetch import verify
 from utils.image_preprocessor import InvalidImage, decode, preprocess
@@ -176,6 +176,31 @@ class Service(unittest.TestCase):
             self.assertEqual(result.json["model"], key)
             self.assertEqual(result.json["alternatives"][0]["food"], "pizza")
             self.assertEqual(result.json["decision"], "match")
+
+    def test_every_model_returns_a_sorted_prediction(self):
+        catalog = self.client.get("/api/foods").json
+        self.assertEqual(set(catalog["models"]), set(MODEL_NAMES))
+        for key in catalog["models"]:
+            with self.subTest(model=key):
+                response = upload(self.client, model=key)
+                self.assertEqual(response.status_code, 200)
+                result = response.json
+                self.assertEqual(result["model"], key)
+                self.assertIn(result["decision"], ["match", "uncertain"])
+                choices = result["alternatives"]
+                self.assertEqual(len(choices), 5)
+                self.assertEqual(len({item["food"] for item in choices}), 5)
+                scores = [item["confidence"] for item in choices]
+                self.assertEqual(sorted(scores, reverse=True), scores)
+                self.assertTrue(all(0 <= value <= 1 for value in scores))
+
+    def test_thumbnails_use_deployable_paths(self):
+        for key, food in self.client.get("/api/foods").json["foods"].items():
+            self.assertEqual(food["photo"], f"/static/images/classes/{key}.jpg")
+            with self.client.get(food["photo"]) as response:
+                self.assertEqual(response.status_code, 200)
+                with Image.open(io.BytesIO(response.data)) as img:
+                    img.verify()
 
     def test_gallery_labels(self):
         # Product examples are smoke checks, separate from the evaluation manifest.

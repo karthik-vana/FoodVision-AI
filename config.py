@@ -6,12 +6,18 @@ ROOT = Path(__file__).resolve().parent
 LABELS = tuple(json.loads((ROOT / "data/labels.json").read_text()))
 FOODS = tuple(name.lower().replace(" ", "_") for name in LABELS)
 MODEL_NAMES = {
-    "foodvision": "FoodVision · trained on 34 dishes",
+    "foodvision": "FoodVision · CLIP classifier",
     "clip": "CLIP ViT-B/32",
     "vgg16": "VGG16",
     "resnet": "ResNet50",
     "custom_cnn": "Custom CNN",
 }
+CNN_DIGESTS = {
+    "vgg16": "02354eeee380329e4f7fc3a2d3b13452490a3ab5689bef2a369cc01b0fab8d7c",
+    "resnet": "94902177e2d4d8096343fad27364d0c60bdff421e55332493ea27838c0dc64d8",
+    "custom_cnn": "abba9f6b34207775b95875c775e066b0063f1f6a44fa119ab5c0ba0f9264c611",
+}
+SIGLIP = "https://huggingface.co/onnx-community/siglip2-base-patch16-224-ONNX/resolve/dedd1e35000301332db9d8d769b3c0f9d5af72ad/"
 SPACE = "https://huggingface.co/spaces/karthik-vana1/FoodVision-AI/resolve/8e089d000aec376a053c80a9ff03e2f0fa8988f2/"
 CLIP = "https://huggingface.co/Xenova/clip-vit-base-patch32/resolve/6b7c523703ae26e39be4b03774966f8571c7f523/"
 # SHA-256 pins identify reviewed artifacts, independent of configurable storage.
@@ -35,6 +41,12 @@ ARTIFACTS = {
 }
 
 
+SIGLIP_VISION = (
+    "models/siglip.onnx",
+    "0dd31785a2713f1113ef2272472165c69d580473dae38d7b47568ac587795e70",
+)
+
+
 class Config:
     MAX_IMAGE_MB = 4 if os.getenv("VERCEL") == "1" else 10
     MAX_IMAGE_BYTES = MAX_IMAGE_MB * 1024 * 1024
@@ -42,7 +54,9 @@ class Config:
     MAX_FORM_PARTS = 2
     MAX_FORM_MEMORY_SIZE = 256 * 1024
     MODEL = os.getenv("FOOD_MODEL", "foodvision")
-    ENABLED_MODELS = tuple(filter(None, os.getenv("ENABLED_MODELS", "").split(",")))
+    ENABLED_MODELS = tuple(
+        filter(None, os.getenv("ENABLED_MODELS", ",".join(MODEL_NAMES)).split(","))
+    )
     REDIS_URL = os.getenv("REDIS_URL")
     CACHE_KEY = os.getenv("CACHE_KEY")
     METRICS_TOKEN = os.getenv("METRICS_TOKEN")

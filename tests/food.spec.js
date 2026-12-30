@@ -66,7 +66,7 @@ test('real multipart upload, serving calculations, sources and corrections', asy
   await expect(page.locator('#micros')).toContainText('Calcium');
   await page.getByText('Sources & recipe assumptions').click();
   await expect(page.locator('#sources a')).toHaveAttribute('href', /173292/);
-  await page.getByText('Other predictions').click();
+  await page.getByText('Other predictions', { exact: true }).click();
   await page.locator('#options button').nth(1).click();
   await expect(page.locator('#dish')).not.toHaveText('Pizza');
   await page.getByRole('button', { name: 'Change food' }).click();
@@ -139,7 +139,7 @@ test('the highest score immediately opens nutrition even for a close call', asyn
   await expect(page.locator('#method')).toContainText('39% score');
   await expect(page.locator('#cal')).not.toBeEmpty();
   await expect(page.locator('#review')).toBeHidden();
-  await page.getByText('Other predictions').click();
+  await page.getByText('Other predictions', { exact: true }).click();
   await page.locator('#options button').nth(1).click();
   await expect(page.locator('#dish')).toHaveText('Idli');
 });
@@ -174,7 +174,7 @@ test('About and all library thumbnails work in a narrow viewport', async ({ page
   }
 });
 
-test('library photos can be tapped or dragged and analyzed by either model', async ({ page }) => {
+test('library photos can be tapped, dragged and compared across models', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Food library' }).click();
   await page.locator('#examplesMode').click();
@@ -192,7 +192,9 @@ test('library photos can be tapped or dragged and analyzed by either model', asy
   } else await tile.click();
   await expect(page.locator('#review')).toBeVisible();
   await expect(page.locator('#model')).toBeVisible();
-  await expect(page.locator('#model option')).toHaveCount(2);
+  for (const key of ['clip', 'foodvision', 'vgg16', 'resnet', 'custom_cnn']) {
+    await expect(page.locator(`#model option[value="${key}"]`)).toHaveCount(1);
+  }
   await page.locator('#model').selectOption('clip');
   const firstResponse = page.waitForResponse((r) => r.url().endsWith('/predict'));
   await page.locator('#analyze').click();
@@ -204,4 +206,17 @@ test('library photos can be tapped or dragged and analyzed by either model', asy
   const trained = await secondResponse;
   expect((await trained.json()).model).toBe('foodvision');
   await expect(page.locator('#compare')).toBeHidden();
+  if (page.context().browser().browserType().name() === 'chromium') {
+    for (const key of ['vgg16', 'custom_cnn', 'resnet']) {
+      await page.locator('#model').selectOption(key);
+      const inference = page.waitForResponse((r) => r.url().endsWith('/predict'));
+      await page.locator('#compare').click();
+      const result = await (await inference).json();
+      expect(result.model).toBe(key);
+      const first = result.alternatives[0];
+      const label = first.food.replaceAll('_', ' ').replace(/\b\w/g, (s) => s.toUpperCase());
+      await expect(page.locator('#dish')).toHaveText(label);
+      await expect(page.locator('#cal')).not.toBeEmpty();
+    }
+  }
 });

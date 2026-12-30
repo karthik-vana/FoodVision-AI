@@ -1,11 +1,12 @@
 """Load trusted local weights once. Never deserialize a user-supplied model."""
 
 import os
+from threading import Lock
 
 import numpy as np
 from PIL import Image
 
-from config import ARTIFACTS, FOODS, ROOT
+from config import ARTIFACTS, CNN_DIGESTS, FOODS, ROOT
 from scripts.fetch import verify
 from utils.image_preprocessor import preprocess
 from utils.transfer import classify, encoder, softmax, weights
@@ -53,7 +54,42 @@ class VisionClassifier:
         return self.both(image)[0]
 
 
-def load(key, base=None):
+class CompactCNN:
+    """Validate on startup. Create each CPU session only on first selection."""
+
+    def __init__(self, key):
+        self.key = key
+        self.path = ROOT / "data/cnn" / (key + ".onnx")
+        verify(self.path, CNN_DIGESTS[key])
+        self.lock = Lock()
+        self.session = None
+
+    def __call__(self, image):
+        import onnxruntime as ort
+
+        with self.lock:
+            if self.session is None:
+                settings = ort.SessionOptions()
+                settings.intra_op_num_threads = 2
+                settings.inter_op_num_threads = 1
+                settings.enable_cpu_mem_arena = False
+                model = ort.InferenceSession(
+                    str(self.path), settings, providers=["CPUExecutionProvider"]
+                )
+                if model.get_inputs()[0].shape != [1, 3, 256, 256] or model.get_outputs()[
+                    0
+                ].shape != [1, len(FOODS)]:
+                    raise ValueError("Unexpected model signature")
+                self.session = model
+        pixels = np.ascontiguousarray(preprocess(image, self.key).transpose(0, 3, 1, 2))
+        name = self.session.get_outputs()[0].name
+        values = self.session.run([name], {"pixels": pixels})[0]
+        return probabilities(values[0], len(FOODS))
+
+
+def load(key, base=None, *, original=False):
+    if key in CNN_DIGESTS and not original:
+        return CompactCNN(key)
     if key in ("clip", "foodvision"):
         predict = VisionClassifier((base or VisionClassifier()) if key == "foodvision" else None)
     else:

@@ -71,7 +71,7 @@ def evaluate(truth, scores):
 def run(key, folder):
     files = list(dataset(folder))
     start = time.perf_counter()
-    model = load(key)
+    model = load(key, original=True)
     startup = time.perf_counter() - start
     truth, scores, elapsed, predictions = [], [], [], []
     for label, path in files:

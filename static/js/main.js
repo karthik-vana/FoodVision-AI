@@ -344,7 +344,7 @@ function updateModelPicker() {
       ? 'Trained on food photos from all 34 dishes. Check the suggested match.'
       : key === 'clip'
         ? 'Compares the photo with food descriptions using CLIP.'
-        : 'Research model. Check every suggestion.';
+        : 'Original network in a compact format. Its first choice is less reliable in testing.';
   $('compare').hidden = !prediction || key === prediction.model;
 }
 $('model').onchange = updateModelPicker;
