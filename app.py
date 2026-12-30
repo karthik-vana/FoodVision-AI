@@ -114,7 +114,8 @@ def create_app(config_class=Config, *, predictor=None):
             )
         if request.mimetype != "multipart/form-data":
             return jsonify(error="Upload one photo using the image field."), 415
-        if not capacity.acquire(blocking=False):
+        # Absorb short bursts before asking for a retry. Decode only after admission.
+        if not capacity.acquire(timeout=2):
             return (
                 jsonify(error="Both scanners are busy. Retry in a few seconds."),
                 503,

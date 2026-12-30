@@ -13,20 +13,20 @@ permissions:
   contents: read
 concurrency:
   group: foodvision-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '24'
           cache: npm
@@ -38,8 +38,8 @@ jobs:
       - run: |
           npm ci --ignore-scripts
           npm audit --audit-level=high
-          npx playwright install --with-deps chromium firefox webkit
-          npm test
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm test
       - name: Audit runtime dependencies
         # Current Pillow ImageMath issue is outside the allowed formats and operations.
         # Remove this one advisory exception when the upstream fix ships.
@@ -58,10 +58,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - run: python -m pip install huggingface-hub==1.33.0

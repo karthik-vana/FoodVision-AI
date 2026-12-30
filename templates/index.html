@@ -10,6 +10,8 @@
   <title>FoodVision AI · Food analyzer</title>
   <link rel="icon" href="/static/brand.svg">
   <link rel="preload" href="/static/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/lora.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/images/bowl-small.webp" as="image" media="(max-width: 740px)" fetchpriority="high">
   <link rel="stylesheet" href="/static/css/style.css">
   <script src="/static/js/theme.js"></script>
   <script src="/static/js/main.js" defer></script>
@@ -35,7 +37,10 @@
     <input hidden type="file" id="camera" capture="environment" accept="image/*">
     <section class="hero" id="intro" aria-labelledby="title">
       <div class="art" aria-hidden="true">
-        <img fetchpriority="high" width="1350" height="900" src="/static/images/bowl.webp" alt="">
+        <picture>
+          <source media="(max-width: 740px)" srcset="/static/images/bowl-small.webp">
+          <img fetchpriority="high" width="1350" height="900" src="/static/images/bowl.webp" alt="">
+        </picture>
         <div class="reticle"><i></i><i></i><i></i><i></i><span></span></div>
       </div>
       <div class="intro-text">
@@ -126,7 +131,7 @@
     <h3>{{ icon('camera') }}Start with one dish</h3>
     <p>Center the food in good light. Use a still JPEG, PNG, WebP or BMP up to {{ config.MAX_IMAGE_MB }} MB and 16 megapixels. The scanner checks the photo before you send it.</p>
     <h3>{{ icon('scan-line') }}Check the match</h3>
-    <p>FoodVision compares your photo with 34 dishes. Confidence is a model score, not verified accuracy. Similar foods and mixed plates can confuse it. Change the food if the suggestion is wrong.</p>
+    <p>FoodVision compares your photo with 34 dishes. Confidence is a model score. Even high scores can be wrong. Similar foods and mixed plates can confuse it. Change the food if the suggestion is wrong.</p>
     <h3>{{ icon('salad') }}Adjust your portion</h3>
     <p>Enter the weight you ate. Estimates use USDA FoodData Central entries and representative recipes. A photo can’t determine weight, hidden ingredients or allergens.</p>
     <p class="muted">Only the theme is saved on this device. The app discards photos after analysis. The sample illustrations run through the same scanner as uploads.</p>

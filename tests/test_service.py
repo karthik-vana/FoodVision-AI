@@ -136,6 +136,15 @@ class Service(unittest.TestCase):
         self.assertNotIn(b"image", result.data)
         self.assertEqual(result.headers["Cache-Control"], "no-store")
 
+    def test_gallery_labels(self):
+        # Product examples are smoke checks, separate from the evaluation manifest.
+        for food in ["masala_dosa", "sushi", "burger", "fried_rice", "cheesecake"]:
+            with self.subTest(food=food):
+                image = (ROOT / "static/images/classes" / f"{food}.jpg").read_bytes()
+                response = upload(self.client, image)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.json["alternatives"][0]["food"], food)
+
     def test_unavailable_model_and_safe_errors(self):
         with patch("utils.predictor.load", side_effect=FileNotFoundError("private path")):
             broken = create_app().test_client()

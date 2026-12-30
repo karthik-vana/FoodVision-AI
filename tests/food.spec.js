@@ -1,6 +1,5 @@
 const { test, expect } = require('@playwright/test');
 const axe = require('axe-core');
-const fs = require('node:fs');
 
 async function audit(page) {
   if (!(await page.evaluate(() => !!window.axe))) await page.evaluate(axe.source);
@@ -57,6 +56,9 @@ test('real multipart upload, serving calculations, sources and corrections', asy
   await page.locator('#less').click();
   await page.locator('#grams').fill('0');
   await expect(page.locator('#values')).toBeHidden();
+  await page.locator('#grams').fill('');
+  await page.locator('#more').click();
+  await expect(page.locator('#grams')).toHaveValue('125');
   await page.locator('#grams').fill('200');
   await expect(page.locator('#cal')).toHaveText('532');
   await page.getByText('More nutrients').click();
@@ -121,4 +123,15 @@ test('sample runs inference and camera can capture and release', async ({ page, 
     await expect(page.locator('#review')).toBeVisible();
     await expect.poll(() => page.locator('video').evaluate((el) => el.srcObject === null)).toBe(true);
   }
+});
+
+test('uncertain sample requires a choice before showing nutrition', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-sample=masala_dosa]').click();
+  const first = page.locator('#alternatives button').first();
+  await expect(first).toContainText('Masala Dosa');
+  await expect(page.locator('#nutrition')).toBeHidden();
+  await first.click();
+  await expect(page.locator('#dish')).toHaveText('Masala Dosa');
+  await expect(page.locator('#cal')).not.toBeEmpty();
 });

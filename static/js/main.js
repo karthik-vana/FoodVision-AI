@@ -411,7 +411,9 @@ for (const [id, amount] of [
   ['more', 25],
 ]) {
   $(id).onclick = () => {
-    $('grams').value = Math.min(2000, Math.max(1, $('grams').valueAsNumber + amount));
+    const weight = $('grams').valueAsNumber;
+    const start = Number.isFinite(weight) ? Math.round(weight) : 100;
+    $('grams').value = Math.min(2000, Math.max(1, start + amount));
     recalculate();
   };
 }
@@ -442,6 +444,7 @@ $('snap').onclick = async () => {
     $('capture').disabled = false;
     $('camStatus').textContent = 'Center one dish in the frame.';
   } catch {
+    if (session !== cameraSession) return;
     stopCamera();
     $('camStatus').textContent =
       'Camera unavailable. Allow camera access in your browser or use the photo picker.';

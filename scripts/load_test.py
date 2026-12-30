@@ -42,7 +42,7 @@ if __name__ == "__main__":
         with ThreadPoolExecutor(workers) as pool:
             results = list(pool.map(predict, [port] * 12))
         times = [ms for code, ms in results if code == 200]
-        assert times and (workers > 2 or len(times) == 12)
+        assert len(times) == 12, f"Failed to serve the full burst: {results}"
         print(
             workers,
             "clients",
