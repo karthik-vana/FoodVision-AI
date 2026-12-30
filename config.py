@@ -6,6 +6,7 @@ ROOT = Path(__file__).resolve().parent
 LABELS = tuple(json.loads((ROOT / "data/labels.json").read_text()))
 FOODS = tuple(name.lower().replace(" ", "_") for name in LABELS)
 MODEL_NAMES = {
+    "plus": "FoodVision Plus",
     "foodvision": "FoodVision · CLIP classifier",
     "clip": "CLIP ViT-B/32",
     "vgg16": "VGG16",
@@ -53,7 +54,7 @@ class Config:
     MAX_CONTENT_LENGTH = MAX_IMAGE_BYTES + 64 * 1024
     MAX_FORM_PARTS = 2
     MAX_FORM_MEMORY_SIZE = 256 * 1024
-    MODEL = os.getenv("FOOD_MODEL", "foodvision")
+    MODEL = os.getenv("FOOD_MODEL", "plus")
     ENABLED_MODELS = tuple(
         filter(None, os.getenv("ENABLED_MODELS", ",".join(MODEL_NAMES)).split(","))
     )

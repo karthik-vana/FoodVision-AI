@@ -192,7 +192,8 @@ test('library photos can be tapped, dragged and compared across models', async (
   } else await tile.click();
   await expect(page.locator('#review')).toBeVisible();
   await expect(page.locator('#model')).toBeVisible();
-  for (const key of ['clip', 'foodvision', 'vgg16', 'resnet', 'custom_cnn']) {
+  await expect(page.locator('#model')).toHaveValue('plus');
+  for (const key of ['plus', 'clip', 'foodvision', 'vgg16', 'resnet', 'custom_cnn']) {
     await expect(page.locator(`#model option[value="${key}"]`)).toHaveCount(1);
   }
   await page.locator('#model').selectOption('clip');

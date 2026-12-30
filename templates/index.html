@@ -180,8 +180,8 @@
     <details>
       <summary>03 &nbsp; Improving recognition</summary>
       <p>I added CLIP to compare images with text descriptions and screen unrelated inputs. I then trained a classifier on 512 additional licensed photographs. I grouped photos by photographer during validation so that work by the same photographer stayed in one fold.</p>
-      <p id="trainingStory">The classifier learns from the visual features of each dish. Grouping similar examples and balancing classes helps keep common dishes from dominating training.</p>
-      <p>The scanner shows the highest-scoring supported dish directly. The percentage describes the model’s score on that image. A similar-looking dish can still rank first. Open Other predictions or Change food to correct it.</p>
+      <p id="trainingStory">For FoodVision Plus, I trained a second classifier on 510 verified photos. It combines a center crop from CLIP with a whole-photo view from SigLIP 2. I compared both views against food descriptions and learned how much weight to give each from five groups of training images.</p>
+      <p>The scanner shows the highest-scoring supported dish directly. The three original networks run as compact ONNX models with 8-bit weights. The percentage describes the model’s score on that image. A similar-looking dish can still rank first. Open Other predictions or Change food to correct it.</p>
     </details>
     <details>
       <summary>04 &nbsp; Calculating nutrition</summary>

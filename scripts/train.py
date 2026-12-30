@@ -16,7 +16,7 @@ from utils.transfer import encoder, softmax
 K = len(FOODS)
 
 
-def vectors(rows, folder):
+def vectors(rows, folder, key="clip"):
     folder.mkdir(exist_ok=True, parents=True)
     embed = None
     values = []
@@ -38,7 +38,7 @@ def vectors(rows, folder):
         if hashlib.sha256(path.read_bytes()).hexdigest() != row["sha256"]:
             raise ValueError(f"Unexpected image at {path}")
         if embed is None:
-            embed = encoder()
+            embed = encoder(key)
         with Image.open(path) as photo:
             values.append(embed(ImageOps.exif_transpose(photo).convert("RGB")))
     return np.stack(values)

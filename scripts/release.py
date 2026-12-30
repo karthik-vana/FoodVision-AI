@@ -57,7 +57,14 @@ def smoke(host):
             data = json.load(res)
             if route == "/ready" and data["status"] != "ready":
                 raise ValueError("Not ready")
-            if route == "/ready" and not {"foodvision", "clip"} <= set(data["models_available"]):
+            if route == "/ready" and not {
+                "plus",
+                "foodvision",
+                "clip",
+                "vgg16",
+                "resnet",
+                "custom_cnn",
+            } <= set(data["models_available"]):
                 raise ValueError("Missing recognition models")
             if route == "/api/foods":
                 foods = data["foods"]
@@ -79,7 +86,7 @@ def smoke(host):
     with urllib.request.urlopen(request, timeout=60) as res:
         result = json.load(res)
         if (
-            result["model"] != "foodvision"
+            result["model"] != "plus"
             or result["decision"] != "match"
             or result["alternatives"][0]["food"] != "pizza"
         ):

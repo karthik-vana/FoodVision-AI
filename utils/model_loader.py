@@ -9,7 +9,7 @@ from PIL import Image
 from config import ARTIFACTS, CNN_DIGESTS, FOODS, ROOT
 from scripts.fetch import verify
 from utils.image_preprocessor import preprocess
-from utils.transfer import classify, encoder, softmax, weights
+from utils.transfer import classify, encoder, fusion_scores, plus_weights, softmax, weights
 
 PROMPTS_SHA = "cab79372c9793d4526fa32392426668c908c4f30f6123c3b84e07aa99ff82181"
 OTHER_START = len(FOODS)
@@ -54,6 +54,26 @@ class VisionClassifier:
         return self.both(image)[0]
 
 
+class FoodVisionPlus(VisionClassifier):
+    """Share CLIP, add whole-frame SigLIP 2 features and score each image once."""
+
+    def __init__(self, base):
+        self.embed = base.embed
+        self.vocabulary = base.vocabulary
+        self.head, self.siglip_prompts = plus_weights()
+        self.whole_frame = encoder("siglip")
+
+    def both(self, image):
+        scores, gate = fusion_scores(
+            self.embed(image),
+            self.whole_frame(image),
+            self.head,
+            self.vocabulary,
+            self.siglip_prompts,
+        )
+        return probabilities(scores, 61), probabilities(gate, 61)
+
+
 class CompactCNN:
     """Validate on startup. Create each CPU session only on first selection."""
 
@@ -90,7 +110,9 @@ class CompactCNN:
 def load(key, base=None, *, original=False):
     if key in CNN_DIGESTS and not original:
         return CompactCNN(key)
-    if key in ("clip", "foodvision"):
+    if key == "plus":
+        predict = FoodVisionPlus(base or VisionClassifier())
+    elif key in ("clip", "foodvision"):
         predict = VisionClassifier((base or VisionClassifier()) if key == "foodvision" else None)
     else:
         name, digest = ARTIFACTS[key]

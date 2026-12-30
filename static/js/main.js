@@ -339,12 +339,15 @@ $('analyze').onclick = analyze;
 function updateModelPicker() {
   const key = $('model').value;
   $('modelLabel').hidden = !currentFile || Object.keys(models).length <= 1;
-  $('modelNote').textContent =
-    key === 'foodvision'
-      ? 'Trained on food photos from all 34 dishes. Check the suggested match.'
-      : key === 'clip'
-        ? 'Compares the photo with food descriptions using CLIP.'
-        : 'Original network in a compact format. Its first choice is less reliable in testing.';
+  const tips = {
+    plus: 'Recommended for accuracy. Combines a full photo with a center crop. Takes a little longer.',
+    foodvision: 'Faster scan using a classifier trained on all 34 dishes.',
+    clip: 'Compares the photo directly with text descriptions.',
+    vgg16: 'Original VGG16 network. Less accurate than FoodVision Plus on the test photos.',
+    resnet: 'Original ResNet50 network. Poor results in testing, even at high scores.',
+    custom_cnn: 'Original Custom CNN. Useful for comparing results. Accuracy was low in testing.',
+  };
+  $('modelNote').textContent = tips[key] || '';
   $('compare').hidden = !prediction || key === prediction.model;
 }
 $('model').onchange = updateModelPicker;

@@ -35,6 +35,11 @@ def decode(data, filename, mime):
 
 
 def preprocess(image, key):
+    if key == "siglip":
+        # SigLIP 2 uses the whole frame, RGB scaled to [-1, 1].
+        resized = image.resize((224, 224), Image.Resampling.BILINEAR)
+        x = np.asarray(resized, dtype=np.float32) / 127.5 - 1
+        return np.ascontiguousarray(x.transpose(2, 0, 1)[None])
     if key == "clip":
         # CLIP: bicubic short-edge resize, center crop and channel normalization.
         crop = ImageOps.fit(image, (224, 224), Image.Resampling.BICUBIC)

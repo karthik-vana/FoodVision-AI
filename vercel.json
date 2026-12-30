@@ -1,11 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "flask",
-  "buildCommand": "python3 -m scripts.fetch clip",
+  "buildCommand": "python3 -m scripts.fetch clip siglip",
   "functions": {
     "app.py": {
       "maxDuration": 60,
-      "includeFiles": "models/vision.onnx",
+      "includeFiles": "{models/*.onnx,data/cnn/*.onnx}",
       "excludeFiles": "{tests/**,docs/**,ResNet/**,VGG16/**,Custom_CNN/**,static/images/karthik_vana.png}"
     }
   }

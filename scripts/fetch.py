@@ -6,9 +6,10 @@ import os
 import shutil
 import tempfile
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from config import ARTIFACTS, CLIP, ROOT, SPACE
+from config import ARTIFACTS, CLIP, ROOT, SIGLIP, SIGLIP_VISION, SPACE
 
 
 def verify(path, sha):
@@ -34,11 +35,19 @@ def download(url, destination, sha):
             tmp.unlink(missing_ok=True)
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("models", nargs="+", choices=list(ARTIFACTS))
-    for key in parser.parse_args().models:
+def fetch(key):
+    if key == "siglip":
+        name, digest = SIGLIP_VISION
+        url = SIGLIP + "onnx/vision_model_int8.onnx"
+    else:
         name, digest = ARTIFACTS[key]
         url = CLIP + "onnx/vision_model_quantized.onnx" if key == "clip" else SPACE + name
-        download(url, ROOT / name, digest)
-        print("Verified", key)
+    download(url, ROOT / name, digest)
+    print("Verified", key, flush=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("models", nargs="+", choices=[*ARTIFACTS, "siglip"])
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        list(pool.map(fetch, dict.fromkeys(parser.parse_args().models)))

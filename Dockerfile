@@ -7,7 +7,7 @@ RUN pip install --no-cache-dir --require-hashes -r requirements.lock && pip chec
 COPY config.py .
 COPY data/labels.json data/
 COPY scripts/fetch.py scripts/
-RUN python -m scripts.fetch clip && chmod 644 models/vision.onnx
+RUN python -m scripts.fetch clip siglip && chmod 644 models/*.onnx
 COPY data/ data/
 COPY utils/ utils/
 COPY static/ static/

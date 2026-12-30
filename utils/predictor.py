@@ -14,7 +14,9 @@ def rank(scores, screening):
     winner = int(screening.argmax())
     if winner >= NONFOOD_START:
         return {"decision": "nonfood", "alternatives": []}
-    if winner >= len(FOODS) and float(screening[: len(FOODS)].sum()) < 0.5:
+    # A mixed plate can win a generic screen label. Abstain when the supported
+    # dishes together have less than one fifth of the score.
+    if winner >= len(FOODS) and float(screening[: len(FOODS)].sum()) < 0.2:
         return {"decision": "unsupported", "alternatives": []}
     order = np.argsort(-scores[: len(FOODS)])[:5]
     first, second = order[:2]
@@ -47,7 +49,7 @@ class Predictor:
                     break
 
     def predict(self, image, key):
-        if key == "foodvision":
+        if key in ("foodvision", "plus"):
             scores, gate = self.models[key].both(image)
             return rank(scores, gate)
         gate = self.models["clip"](image)
