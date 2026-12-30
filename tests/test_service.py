@@ -18,7 +18,7 @@ from config import FOODS, LABELS, MODEL_NAMES, ROOT, Config
 from scripts.benchmark import evaluate
 from scripts.fetch import verify
 from utils.image_preprocessor import InvalidImage, decode, preprocess
-from utils.model_loader import probabilities
+from utils.model_loader import ModelUnavailable, fetch_cnn, probabilities
 from utils.nutrition_loader import catalog
 from utils.predictor import rank
 
@@ -124,6 +124,18 @@ class Contract(unittest.TestCase):
         for bad in [[np.nan, 0], [1], [-1, 2], [0.4, 0.4]]:
             with self.assertRaises(ValueError):
                 probabilities(bad, 2)
+
+    def test_pinned_remote_models(self):
+        with patch("utils.model_loader.urllib.request.urlopen") as request:
+            reader = request.return_value.__enter__.return_value
+            reader.read.return_value = b"corrupt"
+            with self.assertRaises(ModelUnavailable):
+                fetch_cnn("custom_cnn")
+            reader.read.return_value = (ROOT / "data/cnn/custom_cnn.onnx").read_bytes()
+            self.assertEqual(fetch_cnn("custom_cnn"), reader.read.return_value)
+            request.side_effect = TimeoutError()
+            with self.assertRaises(ModelUnavailable):
+                fetch_cnn("resnet")
 
     def test_screening_and_uncertainty(self):
         for k, decision in [(0, "match"), (34, "unsupported"), (45, "nonfood")]:

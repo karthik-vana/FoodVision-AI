@@ -12,6 +12,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 
 from config import MODEL_NAMES, Config
 from utils.image_preprocessor import TYPES, InvalidImage, decode
+from utils.model_loader import ModelUnavailable
 from utils.monitor import Monitor
 from utils.nutrition_loader import catalog
 from utils.predictor import Predictor
@@ -90,6 +91,11 @@ def create_app(config_class=Config, *, predictor=None):
         return jsonify(
             status="ready" if ready else "unavailable",
             models_available=list(models),
+            on_demand=[
+                k
+                for k, m in engine.models.items()
+                if getattr(m, "remote", False) and m.session is None
+            ],
             total_classes=len(foods),
             cache=cache.state,
         ), 200 if ready else 503
@@ -157,6 +163,8 @@ def create_app(config_class=Config, *, predictor=None):
                 cache.put(key, result)
             g.decision = result["decision"]
             return jsonify(**result, model=model, cached=g.cached)
+        except ModelUnavailable:
+            return jsonify(error="This model could not load. Retry or select FoodVision Plus."), 503
         except InvalidImage as exc:
             return jsonify(error=str(exc)), 422
         finally:

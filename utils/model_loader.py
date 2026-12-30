@@ -1,6 +1,8 @@
 """Load trusted local weights once. Never deserialize a user-supplied model."""
 
+import hashlib
 import os
+import urllib.request
 from threading import Lock
 
 import numpy as np
@@ -74,13 +76,33 @@ class FoodVisionPlus(VisionClassifier):
         return probabilities(scores, 61), probabilities(gate, 61)
 
 
+class ModelUnavailable(RuntimeError):
+    pass
+
+
+def fetch_cnn(key):
+    """First use on Vercel only. The request contains no data from the uploaded photo."""
+    digest = CNN_DIGESTS[key]
+    base = "https://raw.githubusercontent.com/karthik-vana/FoodVision-AI/41c76621e64a6cf846b15f3315308f36d52ea0b4/data/cnn/"
+    try:
+        with urllib.request.urlopen(base + key + ".onnx", timeout=20) as response:
+            content = response.read(42 * 1024 * 1024)
+    except OSError as error:
+        raise ModelUnavailable("Model download failed") from error
+    if hashlib.sha256(content).hexdigest() != digest:
+        raise ModelUnavailable("Invalid model checksum")
+    return content
+
+
 class CompactCNN:
     """Validate on startup. Create each CPU session only on first selection."""
 
     def __init__(self, key):
         self.key = key
         self.path = ROOT / "data/cnn" / (key + ".onnx")
-        verify(self.path, CNN_DIGESTS[key])
+        self.remote = os.getenv("VERCEL") == "1" and not self.path.is_file()
+        if not self.remote:
+            verify(self.path, CNN_DIGESTS[key])
         self.lock = Lock()
         self.session = None
 
@@ -94,7 +116,9 @@ class CompactCNN:
                 settings.inter_op_num_threads = 1
                 settings.enable_cpu_mem_arena = False
                 model = ort.InferenceSession(
-                    str(self.path), settings, providers=["CPUExecutionProvider"]
+                    fetch_cnn(self.key) if self.remote else str(self.path),
+                    settings,
+                    providers=["CPUExecutionProvider"],
                 )
                 if model.get_inputs()[0].shape != [1, 3, 256, 256] or model.get_outputs()[
                     0

@@ -348,6 +348,9 @@ function updateModelPicker() {
     custom_cnn: 'Original Custom CNN. Useful for comparing results. Accuracy was low in testing.',
   };
   $('modelNote').textContent = tips[key] || '';
+  if (['vgg16', 'resnet', 'custom_cnn'].includes(key)) {
+    $('modelNote').textContent += ' The first scan may take longer.';
+  }
   $('compare').hidden = !prediction || key === prediction.model;
 }
 $('model').onchange = updateModelPicker;

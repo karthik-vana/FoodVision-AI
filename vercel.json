@@ -5,8 +5,8 @@
   "functions": {
     "app.py": {
       "maxDuration": 60,
-      "includeFiles": "{models/*.onnx,data/cnn/*.onnx}",
-      "excludeFiles": "{tests/**,docs/**,ResNet/**,VGG16/**,Custom_CNN/**,static/images/karthik_vana.png}"
+      "includeFiles": "models/*.onnx",
+      "excludeFiles": "{data/cnn/**,tests/**,docs/**,ResNet/**,VGG16/**,Custom_CNN/**,static/images/karthik_vana.png}"
     }
   }
 }
