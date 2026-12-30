@@ -1,391 +1,473 @@
-/**
- * Food Image Classification — Main JavaScript
- * Handles: Drag & Drop, Image Preview, Theme Toggle, Toasts, Spinner, Animations
- * Author: Karthik Vana
- */
+'use strict';
 
-// ═══════════════════════════════════════════════════════════════════════
-// THEME MANAGER
-// ═══════════════════════════════════════════════════════════════════════
+const $ = (id) => document.getElementById(id);
+const all = (selector) => document.querySelectorAll(selector);
+function node(tag, text) {
+  const el = document.createElement(tag);
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+const theme = document.documentElement;
+function themeLabel() {
+  $('theme').setAttribute(
+    'aria-label',
+    'Switch to ' + (theme.dataset.theme === 'dark' ? 'light' : 'dark') + ' theme',
+  );
+}
+themeLabel();
+$('theme').onclick = () => {
+  theme.dataset.theme = theme.dataset.theme === 'dark' ? 'light' : 'dark';
+  try {
+    localStorage.setItem('theme', theme.dataset.theme);
+  } catch {
+    /* Session-only preference. */
+  }
+  themeLabel();
+};
 
-class ThemeManager {
-    constructor() {
-        this.theme = localStorage.getItem('theme') || 'light';
-        this.toggleBtn = document.getElementById('themeToggle');
-        this.init();
-    }
-
-    init() {
-        document.documentElement.setAttribute('data-theme', this.theme);
-        this.updateIcon();
-
-        if (this.toggleBtn) {
-            this.toggleBtn.addEventListener('click', () => this.toggle());
-        }
-    }
-
-    toggle() {
-        this.theme = this.theme === 'light' ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', this.theme);
-        localStorage.setItem('theme', this.theme);
-        this.updateIcon();
-    }
-
-    updateIcon() {
-        if (!this.toggleBtn) return;
-        const icon = this.toggleBtn.querySelector('i');
-        if (icon) {
-            icon.className = this.theme === 'dark'
-                ? 'bi bi-sun-fill'
-                : 'bi bi-moon-fill';
-        }
-        const text = this.toggleBtn.querySelector('.theme-text');
-        if (text) {
-            text.textContent = this.theme === 'dark' ? 'Light' : 'Dark';
-        }
-    }
+let foods, models, currentFile, imageURL, request, prediction, activeFood;
+let revision = 0;
+const formats = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/bmp': 'bmp' };
+const numeric = new Intl.NumberFormat('en', { maximumFractionDigits: 1 });
+function notice(text, retry) {
+  const area = $('alert');
+  area.hidden = !text;
+  area.textContent = text || '';
+  if (retry) {
+    const button = node('button', 'Retry');
+    button.onclick = retry;
+    area.append(button);
+  }
+  if (text) area.scrollIntoView({ block: 'nearest' });
 }
 
-
-// ═══════════════════════════════════════════════════════════════════════
-// IMAGE UPLOAD HANDLER (Drag & Drop)
-// ═══════════════════════════════════════════════════════════════════════
-
-class ImageUploadHandler {
-    constructor() {
-        this.uploadZone = document.getElementById('uploadZone');
-        this.fileInput = document.getElementById('imageInput');
-        this.previewContainer = document.getElementById('imagePreview');
-        this.previewImage = document.getElementById('previewImg');
-        this.fileName = document.getElementById('fileName');
-        this.predictBtn = document.getElementById('predictBtn');
-
-        if (this.uploadZone && this.fileInput) {
-            this.init();
-        }
-    }
-
-    init() {
-        // Click to browse
-        this.uploadZone.addEventListener('click', (e) => {
-            if (e.target.closest('.browse-btn') || e.target === this.uploadZone || e.target.closest('.upload-icon')) {
-                this.fileInput.click();
-            }
-        });
-
-        // File selected via input
-        this.fileInput.addEventListener('change', (e) => {
-            if (e.target.files.length > 0) {
-                this.handleFile(e.target.files[0]);
-            }
-        });
-
-        // Drag & Drop events
-        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
-            this.uploadZone.addEventListener(eventName, (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-            });
-        });
-
-        ['dragenter', 'dragover'].forEach(eventName => {
-            this.uploadZone.addEventListener(eventName, () => {
-                this.uploadZone.classList.add('drag-over');
-            });
-        });
-
-        ['dragleave', 'drop'].forEach(eventName => {
-            this.uploadZone.addEventListener(eventName, () => {
-                this.uploadZone.classList.remove('drag-over');
-            });
-        });
-
-        this.uploadZone.addEventListener('drop', (e) => {
-            const files = e.dataTransfer.files;
-            if (files.length > 0) {
-                this.handleFile(files[0]);
-            }
-        });
-    }
-
-    handleFile(file) {
-        // Validate file type
-        const allowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/bmp'];
-        if (!allowedTypes.includes(file.type)) {
-            ToastManager.show('Invalid file type. Please upload PNG, JPG, JPEG, WEBP, or BMP.', 'error');
-            return;
-        }
-
-        // Validate file size (16 MB max)
-        if (file.size > 16 * 1024 * 1024) {
-            ToastManager.show('File too large. Maximum size is 16 MB.', 'error');
-            return;
-        }
-
-        // Update file input
-        const dataTransfer = new DataTransfer();
-        dataTransfer.items.add(file);
-        this.fileInput.files = dataTransfer.files;
-
-        // Show preview
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            if (this.previewImage) {
-                this.previewImage.src = e.target.result;
-            }
-            if (this.previewContainer) {
-                this.previewContainer.style.display = 'block';
-            }
-            if (this.fileName) {
-                this.fileName.textContent = file.name;
-            }
-        };
-        reader.readAsDataURL(file);
-
-        // Enable predict button
-        if (this.predictBtn) {
-            this.predictBtn.disabled = false;
-        }
-
-        ToastManager.show(`"${file.name}" selected successfully.`, 'success');
-    }
+async function loadCatalog() {
+  notice();
+  try {
+    const response = await fetch('/api/foods', { signal: AbortSignal.timeout(15000) });
+    if (!response.ok) throw Error();
+    const data = await response.json();
+    foods = data.foods;
+    models = data.models;
+    $('model').replaceChildren(
+      ...Object.entries(models).map(
+        ([value, name]) => new Option(name, value, false, value === data.default),
+      ),
+    );
+    $('modelLabel').hidden = Object.keys(models).length <= 1;
+    if (!models[data.default])
+      notice('Photo analysis is unavailable. You can still explore the food library.', loadCatalog);
+    return true;
+  } catch {
+    notice('The food library could not load. Check your connection and retry.', loadCatalog);
+    return false;
+  }
+}
+let initial = loadCatalog();
+async function ready() {
+  if (!foods) await initial;
+  if (!foods) return loadCatalog();
+  return true;
 }
 
-
-// ═══════════════════════════════════════════════════════════════════════
-// TOAST NOTIFICATION MANAGER
-// ═══════════════════════════════════════════════════════════════════════
-
-class ToastManager {
-    static container = null;
-
-    static getContainer() {
-        if (!this.container) {
-            this.container = document.createElement('div');
-            this.container.className = 'toast-container';
-            document.body.appendChild(this.container);
-        }
-        return this.container;
-    }
-
-    static show(message, type = 'info', duration = 4000) {
-        const container = this.getContainer();
-
-        const icons = {
-            error: 'bi bi-exclamation-circle-fill',
-            success: 'bi bi-check-circle-fill',
-            info: 'bi bi-info-circle-fill',
-        };
-
-        const toast = document.createElement('div');
-        toast.className = `toast-item toast-${type}`;
-        toast.innerHTML = `
-            <i class="toast-icon ${icons[type] || icons.info}"></i>
-            <span class="toast-message">${message}</span>
-            <button class="toast-close" onclick="this.parentElement.remove()">
-                <i class="bi bi-x"></i>
-            </button>
-        `;
-
-        container.appendChild(toast);
-
-        // Auto remove
-        setTimeout(() => {
-            toast.classList.add('hiding');
-            setTimeout(() => toast.remove(), 400);
-        }, duration);
-    }
+all('[data-close]').forEach((button) => (button.onclick = () => button.closest('dialog').close()));
+all('[data-help]').forEach((button) => (button.onclick = () => $('help').showModal()));
+if (location.pathname === '/about') $('help').showModal();
+all('[data-library]').forEach(
+  (button) =>
+    (button.onclick = async () => {
+      if (!(await ready())) return;
+      $('filter').value = '';
+      $('library').showModal();
+      renderLibrary();
+      $('filter').focus();
+    }),
+);
+function renderLibrary() {
+  const query = $('filter').value.trim().toLowerCase().replaceAll('_', ' ');
+  const list = $('foods');
+  list.replaceChildren();
+  for (const [key, food] of Object.entries(foods)) {
+    if (!food.name.toLowerCase().includes(query)) continue;
+    const button = node('button');
+    const img = node('img');
+    img.src = food.photo;
+    img.alt = '';
+    img.loading = 'lazy';
+    button.append(img, food.name);
+    button.onclick = () => {
+      $('library').close();
+      cancelPending();
+      if (!currentFile) {
+        $('photo').src = food.photo;
+        $('photo').alt = food.name;
+        $('quality').textContent = 'Food library illustration';
+      }
+      showNutrition(key, 'Selected manually');
+    };
+    list.append(button);
+  }
+  $('empty').hidden = !!list.children.length;
 }
+$('filter').oninput = renderLibrary;
 
-
-// ═══════════════════════════════════════════════════════════════════════
-// LOADING SPINNER
-// ═══════════════════════════════════════════════════════════════════════
-
-class SpinnerManager {
-    static show() {
-        const overlay = document.getElementById('spinnerOverlay');
-        if (overlay) {
-            overlay.classList.add('active');
-        }
-    }
-
-    static hide() {
-        const overlay = document.getElementById('spinnerOverlay');
-        if (overlay) {
-            overlay.classList.remove('active');
-        }
-    }
+function showWorkspace() {
+  notice();
+  $('workspace').hidden = false;
+  $('intro').hidden = $('examples').hidden = true;
 }
-
-
-// ═══════════════════════════════════════════════════════════════════════
-// FORM SUBMISSION HANDLER
-// ═══════════════════════════════════════════════════════════════════════
-
-class FormHandler {
-    constructor() {
-        this.form = document.getElementById('predictForm');
-        if (this.form) {
-            this.init();
-        }
-    }
-
-    init() {
-        this.form.addEventListener('submit', (e) => {
-            const fileInput = document.getElementById('imageInput');
-            if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
-                e.preventDefault();
-                ToastManager.show('Please upload an image first.', 'error');
-                return;
-            }
-
-            // Show loading spinner
-            SpinnerManager.show();
-
-            // Disable submit button
-            const btn = document.getElementById('predictBtn');
-            if (btn) {
-                btn.disabled = true;
-                btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Predicting...';
-            }
-        });
-    }
+function focusHeading(id) {
+  $(id).focus({ preventScroll: true });
+  if (innerWidth <= 740 && id === 'dish') $(id).scrollIntoView({ block: 'center' });
+  else window.scrollTo(0, 0);
 }
-
-
-// ═══════════════════════════════════════════════════════════════════════
-// METRIC BAR ANIMATION (Result Page)
-// ═══════════════════════════════════════════════════════════════════════
-
-class MetricAnimator {
-    constructor() {
-        this.bars = document.querySelectorAll('.metric-bar-fill');
-        if (this.bars.length > 0) {
-            this.init();
-        }
-    }
-
-    init() {
-        // Use IntersectionObserver for scroll-triggered animation
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    const bar = entry.target;
-                    const targetWidth = bar.getAttribute('data-width');
-                    setTimeout(() => {
-                        bar.style.width = targetWidth + '%';
-                    }, 200);
-                    observer.unobserve(bar);
-                }
-            });
-        }, { threshold: 0.3 });
-
-        this.bars.forEach(bar => {
-            bar.style.width = '0%';
-            observer.observe(bar);
-        });
-    }
+function cancelPending() {
+  revision++;
+  request?.abort();
+  request = null;
+  busy(false);
 }
-
-
-// ═══════════════════════════════════════════════════════════════════════
-// LANDING PAGE PARTICLES
-// ═══════════════════════════════════════════════════════════════════════
-
-class ParticleGenerator {
-    constructor() {
-        this.container = document.querySelector('.particles');
-        if (this.container) {
-            this.generate(40);
-        }
-    }
-
-    generate(count) {
-        for (let i = 0; i < count; i++) {
-            const particle = document.createElement('div');
-            particle.className = 'particle';
-            particle.style.left = Math.random() * 100 + '%';
-            particle.style.animationDuration = (Math.random() * 10 + 8) + 's';
-            particle.style.animationDelay = Math.random() * 8 + 's';
-            particle.style.width = (Math.random() * 3 + 2) + 'px';
-            particle.style.height = particle.style.width;
-            this.container.appendChild(particle);
-        }
-    }
+function clearPhoto() {
+  cancelPending();
+  if (imageURL) URL.revokeObjectURL(imageURL);
+  currentFile = prediction = imageURL = null;
+  $('photo').removeAttribute('src');
+  $('quality').className = '';
+  $('grams').value = 100;
+  $('alternatives').replaceChildren();
+  $('options').replaceChildren();
+  $('predictions').open = false;
 }
-
-
-// ═══════════════════════════════════════════════════════════════════════
-// FLASH MESSAGES (from Flask)
-// ═══════════════════════════════════════════════════════════════════════
-
-class FlashMessageHandler {
-    constructor() {
-        this.init();
-    }
-
-    init() {
-        const flashMessages = document.querySelectorAll('.flash-data');
-        flashMessages.forEach(el => {
-            const message = el.getAttribute('data-message');
-            const category = el.getAttribute('data-category') || 'info';
-            if (message) {
-                ToastManager.show(message, category);
-            }
-            el.remove();
-        });
-    }
+$('reset').onclick = () => {
+  clearPhoto();
+  notice();
+  $('workspace').hidden = true;
+  $('intro').hidden = $('examples').hidden = false;
+  document.querySelector('[data-upload]').focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+};
+all('[data-upload]').forEach((button) => (button.onclick = () => $('upload').click()));
+for (const input of [$('upload'), $('camera')]) {
+  input.onchange = () => {
+    const file = input.files[0];
+    input.value = '';
+    if (file) prepare(file);
+  };
 }
-
-
-// ═══════════════════════════════════════════════════════════════════════
-// SCROLL REVEAL ANIMATIONS (Intersection Observer)
-// ═══════════════════════════════════════════════════════════════════════
-
-class ScrollRevealManager {
-    constructor() {
-        this.elements = document.querySelectorAll('.reveal-on-scroll');
-        if (this.elements.length > 0) {
-            this.init();
-        }
-    }
-
-    init() {
-        const observerOptions = {
-            root: null,
-            rootMargin: '0px 0px -50px 0px',
-            threshold: 0.15
-        };
-
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('revealed');
-                    // Don't unobserve — keep it revealed forever
-                    observer.unobserve(entry.target);
-                }
-            });
-        }, observerOptions);
-
-        this.elements.forEach(el => observer.observe(el));
-    }
+function inspect(img) {
+  const w = img.naturalWidth,
+    h = img.naturalHeight;
+  if (Math.min(w, h) < 64 || Math.max(w, h) > 8192 || w * h > 16000000)
+    throw Error('Choose a photo at least 64 px per side and up to 16 megapixels.');
+  const canvas = node('canvas');
+  canvas.width = canvas.height = 96;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(img, 0, 0, 96, 96);
+  const data = ctx.getImageData(0, 0, 96, 96).data;
+  let light = 0,
+    edges = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    light += (data[i] + 2 * data[i + 1] + data[i + 2]) / 4;
+    if (i % 384) edges += Math.abs(data[i + 1] - data[i - 3]);
+  }
+  light /= 96 * 96;
+  if (light < 42) return 'Too dark. Try more light.';
+  if (light > 228) return 'Very bright. Avoid glare.';
+  if (edges / 9120 < 5) return 'Low detail. Check focus or move closer.';
+  if (Math.min(w, h) < 200) return 'Small image. A larger photo may work better.';
+  return '';
 }
+async function prepare(file, automatic = false) {
+  if (!formats[file.type]) return notice('Choose a JPEG, PNG, WebP or BMP file.');
+  if (!file.size || file.size > 10 * 1024 * 1024) return notice('Choose a non-empty photo up to 10 MB.');
+  cancelPending();
+  const version = revision;
+  const url = URL.createObjectURL(file);
+  const test = new Image();
+  test.src = url;
+  try {
+    await test.decode();
+    const quality = inspect(test);
+    if (!(await ready()) || version !== revision) return;
+    clearPhoto();
+    currentFile = file;
+    imageURL = url;
+    $('photo').src = url;
+    $('photo').alt = 'Meal selected for analysis';
+    $('quality').textContent = quality || 'Lighting and detail look good';
+    $('quality').className = quality ? 'warn' : '';
+    $('review').hidden = false;
+    $('nutrition').hidden = true;
+    $('reviewTitle').textContent = 'Ready to scan?';
+    $('message').textContent =
+      'Center one dish in the photo for a better match. Your photo is discarded after analysis.';
+    $('analyze').textContent = 'Analyze photo';
+    $('analyze').hidden = false;
+    showWorkspace();
+    focusHeading('reviewTitle');
+    if (automatic) analyze();
+  } catch (error) {
+    if (version === revision)
+      notice(
+        error.name === 'Error'
+          ? error.message
+          : 'Cannot read this image. Export it as a JPEG or PNG and retry.',
+      );
+  } finally {
+    if (url !== imageURL) URL.revokeObjectURL(url);
+  }
+}
+all('[data-sample]').forEach(
+  (button) =>
+    (button.onclick = async () => {
+      const version = ++revision;
+      try {
+        const response = await fetch(button.querySelector('img').src);
+        if (!response.ok) throw Error();
+        const blob = await response.blob();
+        if (version === revision) prepare(new File([blob], 'sample.jpg', { type: blob.type }), true);
+      } catch {
+        notice('Could not load the sample. Check your connection and retry.', () => button.click());
+      }
+    }),
+);
+let depth = 0;
+window.addEventListener('dragenter', (e) => {
+  if (e.dataTransfer.types.includes('Files') && !document.querySelector('dialog[open]')) {
+    depth++;
+    $('drop').hidden = false;
+  }
+});
+window.addEventListener('dragover', (e) => e.preventDefault());
+window.addEventListener('dragleave', () => {
+  if (--depth <= 0) {
+    depth = 0;
+    $('drop').hidden = true;
+  }
+});
+window.addEventListener('drop', (e) => {
+  e.preventDefault();
+  depth = 0;
+  $('drop').hidden = true;
+  if (document.querySelector('dialog[open]')) return;
+  if (e.dataTransfer.files.length !== 1) return notice('Drop one image at a time.');
+  prepare(e.dataTransfer.files[0]);
+});
 
+function busy(value) {
+  $('scan').hidden = $('cancel').hidden = !value;
+  $('analyze').disabled = $('model').disabled = value;
+  $('review').setAttribute('aria-busy', String(value));
+}
+function choices(target) {
+  const el = $(target);
+  el.className = 'choices';
+  el.replaceChildren();
+  for (const item of prediction.alternatives) {
+    const button = node('button', foods[item.food].name);
+    button.append(node('span', percent(item.confidence)));
+    button.onclick = () => showNutrition(item.food, 'Selected from suggestions');
+    el.append(button);
+  }
+}
+const percent = (score) => numeric.format(score * 100) + '%';
+async function analyze() {
+  if (!currentFile || request) return;
+  const payload = new FormData();
+  payload.append('image', currentFile, 'meal.' + formats[currentFile.type]);
+  if ($('model').value) payload.append('model', $('model').value);
+  const control = new AbortController();
+  const version = revision;
+  request = control;
+  const timeout = setTimeout(() => control.abort(), 45000);
+  busy(true);
+  $('reviewTitle').textContent = 'Analyzing your photo…';
+  $('message').textContent = 'Checking for a supported dish and comparing possible matches.';
+  $('alternatives').replaceChildren();
+  $('analyze').textContent = 'Analyzing…';
+  try {
+    const response = await fetch('/predict', { method: 'POST', body: payload, signal: control.signal });
+    const result = await response.json();
+    if (revision !== version) return;
+    if (!response.ok) throw Error(result.error || 'Analysis failed. Please retry.');
+    prediction = result;
+    if (result.decision === 'match') {
+      const best = result.alternatives[0];
+      showNutrition(best.food, models[result.model] + ' · ' + percent(best.confidence) + ' confidence');
+    } else {
+      $('analyze').hidden = true;
+      const uncertain = result.decision === 'uncertain';
+      $('reviewTitle').textContent = uncertain ? 'Which dish is it?' : 'No clear match';
+      $('message').textContent = uncertain
+        ? 'These suggestions have low or conflicting confidence. Confirm a dish to see nutrition.'
+        : (result.decision === 'nonfood'
+            ? 'This may not be food. '
+            : 'This dish may be outside our library. ') +
+          'Try a closer photo of one dish, or choose a food manually.';
+      if (uncertain) choices('alternatives');
+      focusHeading('reviewTitle');
+    }
+  } catch (err) {
+    if (version !== revision) return;
+    $('reviewTitle').textContent = 'Couldn’t finish the scan';
+    $('message').textContent =
+      err.name === 'Error' ? err.message : 'The request timed out or lost its connection. Please retry.';
+    $('analyze').textContent = 'Retry analysis';
+    focusHeading('reviewTitle');
+  } finally {
+    clearTimeout(timeout);
+    if (version === revision) {
+      request = null;
+      busy(false);
+    }
+  }
+}
+$('analyze').onclick = analyze;
+$('model').onchange = () => {
+  $('analyze').hidden = false;
+  $('analyze').textContent = 'Analyze photo';
+};
+$('cancel').onclick = () => {
+  cancelPending();
+  $('reviewTitle').textContent = 'Analysis canceled';
+  $('message').textContent = 'The server may finish processing a photo already sent.';
+  $('analyze').textContent = 'Retry analysis';
+  $('analyze').focus();
+};
 
-// ═══════════════════════════════════════════════════════════════════════
-// INITIALIZE ALL ON DOM READY
-// ═══════════════════════════════════════════════════════════════════════
-
-document.addEventListener('DOMContentLoaded', () => {
-    // Core
-    new ThemeManager();
-    new FlashMessageHandler();
-
-    // Page-specific
-    new ImageUploadHandler();
-    new FormHandler();
-    new MetricAnimator();
-    new ParticleGenerator();
-    new ScrollRevealManager();
+function showNutrition(key, method) {
+  showWorkspace();
+  activeFood = foods[key];
+  $('nutrition').hidden = false;
+  $('review').hidden = true;
+  $('method').textContent = method;
+  $('dish').textContent = activeFood.name;
+  $('predictions').hidden = !prediction?.alternatives.length;
+  if (prediction) choices('options');
+  all('#nutrition details').forEach((item) => (item.open = false));
+  const ingredients = activeFood.ingredients;
+  $('basis').textContent =
+    ingredients.length === 1
+      ? 'USDA FoodData Central, SR Legacy. Reference food per 100 g.'
+      : 'Illustrative recipe per 100 g using USDA FoodData Central ingredients. Substitutions and proportions are assumptions.';
+  $('sources').replaceChildren(
+    ...ingredients.map((item) => {
+      const line = node('li', item.grams + ' g · ');
+      const link = node('a', item.name);
+      link.href = 'https://fdc.nal.usda.gov/food-details/' + item.fdc_id + '/nutrients';
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      line.append(link);
+      return line;
+    }),
+  );
+  $('disclaimer').textContent =
+    (prediction ? 'Check the dish before using these estimates. ' : '') +
+    'Portion weight starts at 100 g. Recipes vary. These estimates cannot determine allergens or medical needs.';
+  if (!$('grams').checkValidity()) $('grams').value = 100;
+  recalculate();
+  focusHeading('dish');
+}
+function recalculate() {
+  const amount = $('grams');
+  const valid = amount.checkValidity();
+  $('range').hidden = valid;
+  $('values').hidden = !valid;
+  $('less').disabled = !valid || amount.valueAsNumber === 1;
+  $('more').disabled = !valid || amount.valueAsNumber === 2000;
+  if (!valid) return;
+  const values = activeFood.per_100g;
+  const grams = amount.valueAsNumber / 100;
+  $('cal').textContent = numeric.format(Math.round(values.calories_kcal * grams));
+  $('macros').replaceChildren();
+  ['Protein', 'Carbs', 'Fat'].forEach((label, index) => {
+    const v = values[label.toLowerCase() + '_g'];
+    const item = node('span', label);
+    item.append(node('strong', numeric.format(v * grams) + ' g'));
+    $('macros').append(item);
+    all('.bars i')[index].style.flexGrow = v * (index === 2 ? 9 : 4);
+  });
+  $('micros').replaceChildren();
+  for (const [id, name, unit] of [
+    ['fiber_g', 'Fiber', 'g'],
+    ['sugar_g', 'Sugars', 'g'],
+    ['calcium_mg', 'Calcium', 'mg'],
+    ['iron_mg', 'Iron', 'mg'],
+    ['potassium_mg', 'Potassium', 'mg'],
+    ['vitamin_a_ug_rae', 'Vitamin A', 'µg RAE'],
+    ['vitamin_c_mg', 'Vitamin C', 'mg'],
+  ]) {
+    $('micros').append(
+      node('dt', name),
+      node('dd', id in values ? numeric.format(values[id] * grams) + ' ' + unit : 'Unavailable'),
+    );
+  }
+}
+$('grams').oninput = recalculate;
+for (const [id, amount] of [
+  ['less', -25],
+  ['more', 25],
+]) {
+  $(id).onclick = () => {
+    $('grams').value = Math.min(2000, Math.max(1, $('grams').valueAsNumber + amount));
+    recalculate();
+  };
+}
+const camera = $('viewfinder');
+const video = $('video');
+let cameraSession = 0;
+function stopCamera() {
+  cameraSession++;
+  video.srcObject?.getTracks().forEach((track) => track.stop());
+  video.srcObject = null;
+  $('capture').disabled = true;
+}
+camera.onclose = stopCamera;
+$('snap').onclick = async () => {
+  if (!navigator.mediaDevices?.getUserMedia) return $('camera').click();
+  const session = ++cameraSession;
+  camera.showModal();
+  $('camStatus').textContent = 'Allow camera access to frame your meal.';
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' } },
+      audio: false,
+    });
+    if (!camera.open || session !== cameraSession) return stream.getTracks().forEach((t) => t.stop());
+    video.srcObject = stream;
+    await video.play();
+    if (session !== cameraSession) return;
+    $('capture').disabled = false;
+    $('camStatus').textContent = 'Center one dish in the frame.';
+  } catch {
+    stopCamera();
+    $('camStatus').textContent =
+      'Camera unavailable. Allow camera access in your browser or use the photo picker.';
+  }
+};
+$('capture').onclick = () => {
+  const canvas = node('canvas');
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+  camera.close();
+  canvas.toBlob(
+    (blob) =>
+      blob
+        ? prepare(new File([blob], 'meal.jpg', { type: 'image/jpeg' }))
+        : notice('Unable to capture. Try again.'),
+    'image/jpeg',
+    0.9,
+  );
+};
+$('fallback').onclick = () => {
+  camera.close();
+  $('camera').click();
+};
+window.addEventListener('pagehide', () => {
+  if (camera.open) camera.close();
+  stopCamera();
+  clearPhoto();
+  $('workspace').hidden = true;
+  $('intro').hidden = $('examples').hidden = false;
 });

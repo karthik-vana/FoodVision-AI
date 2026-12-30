@@ -1,175 +1,143 @@
+{% macro icon(name) -%}
+<svg class="icon" aria-hidden="true"><use href="/static/icons.svg#{{ name }}"></use></svg>
+{%- endmacro %}
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description"
-        content="Upload a food image and classify it using Custom CNN, VGG16, or ResNet deep learning models.">
-    <title>Predict — AI Food Classification</title>
-
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <!-- Custom CSS -->
-    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Identify a dish from a photo, check the match and explore estimated calories, macros and nutrients for your serving.">
+  <title>FoodVision AI · Food analyzer</title>
+  <link rel="icon" href="/static/brand.svg">
+  <link rel="preload" href="/static/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="/static/js/theme.js"></script>
+  <script src="/static/js/main.js" defer></script>
 </head>
-
 <body>
-    <!-- ═══ Flash Messages (hidden, consumed by JS) ═══ -->
-    {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-    {% for category, message in messages %}
-    <div class="flash-data" data-message="{{ message }}" data-category="{{ category }}" style="display:none;"></div>
-    {% endfor %}
-    {% endif %}
-    {% endwith %}
-
-    <!-- ═══ Loading Spinner ═══ -->
-    <div class="spinner-overlay" id="spinnerOverlay">
-        <div class="spinner-ring"></div>
-        <div class="spinner-text">Analyzing your food image...</div>
-    </div>
-
-    <!-- ═══ Navbar ═══ -->
-    <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
-        <div class="container">
-            <a class="navbar-brand navbar-brand-custom" href="{{ url_for('landing') }}">
-                <span class="brand-icon"> </span>
-                FoodAI
-            </a>
-
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-
-            <div class="collapse navbar-collapse" id="mainNavbar">
-                <ul class="navbar-nav ms-auto me-3">
-                    <li class="nav-item">
-                        <a class="nav-link nav-link-custom active" href="{{ url_for('home') }}">
-                            <i class="bi bi-house-fill"></i> Home
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link nav-link-custom" href="{{ url_for('about') }}">
-                            <i class="bi bi-info-circle-fill"></i> About
-                        </a>
-                    </li>
-                </ul>
-
-                <button class="theme-toggle" id="themeToggle" title="Toggle theme">
-                    <i class="bi bi-moon-fill"></i>
-                    <span class="theme-text">Dark</span>
-                </button>
-            </div>
-        </div>
+  <a class="skip" href="#main">Skip to analyzer</a>
+  <header><div class="frame top">
+    <a class="brand" href="/">
+      <img src="/static/brand.svg" width="40" height="40" alt="">FoodVision <span>AI</span>
+    </a>
+    <nav aria-label="Main">
+      <a href="/" class="current" aria-current="page">{{ icon('scan-line') }}Analyzer</a>
+      <button data-library>{{ icon('book-open') }}Food library</button>
+      <button data-help>{{ icon('circle-help') }}How it works</button>
     </nav>
+    <button class="icon-btn" id="theme" aria-label="Switch theme">{{ icon('moon') }}{{ icon('sun') }}</button>
+  </div></header>
 
-    <!-- ═══ Page Header ═══ -->
-    <div class="container">
-        <div class="page-header animate-fade-in-up">
-            <h1><i class="bi bi-camera-fill"></i> Food Image Classifier</h1>
-            <p>Upload a food image, select a model, and get instant predictions with nutritional insights</p>
-            <div class="mt-2">
-                {% if redis_status and redis_status.connected %}
-                <span class="redis-badge connected">
-                    <span class="dot"></span> Redis Connected
-                </span>
-                {% else %}
-                <span class="redis-badge disconnected">
-                    <span class="dot"></span> Redis Offline
-                </span>
-                {% endif %}
-            </div>
+  <main id="main" class="frame">
+    <noscript>Enable JavaScript to preview and analyze a photo.</noscript>
+    <div role="alert" class="notice" id="alert" hidden></div>
+    <input hidden type="file" id="upload" accept="image/jpeg,image/png,image/webp,image/bmp">
+    <input hidden type="file" id="camera" capture="environment" accept="image/*">
+    <section class="hero" id="intro" aria-labelledby="title">
+      <div class="art" aria-hidden="true">
+        <img fetchpriority="high" width="1350" height="900" src="/static/images/bowl.webp" alt="">
+        <div class="reticle"><i></i><i></i><i></i><i></i><span></span></div>
+      </div>
+      <div class="intro-text">
+        <div class="eyebrow">{{ icon('sparkles') }} AI FOOD ANALYZER</div>
+        <h1 id="title">What’s on<br>your <em>plate?</em></h1>
+        <p>Snap or upload a photo to identify your food and explore calories, macros, and more.</p>
+        <div class="actions">
+          <button class="btn lime" data-upload>{{ icon('upload') }}Upload photo</button>
+          <button class="btn outline" id="snap">{{ icon('camera') }}Use camera</button>
         </div>
-    </div>
-
-    <!-- ═══ Main Content ═══ -->
-    <div class="container pb-5">
-        <div class="row g-4">
-            <!-- ─── Left Column: Upload & Controls ─── -->
-            <div class="col-lg-7 animate-fade-in-up stagger-1">
-                <div class="glass-card-static p-4">
-                    <form id="predictForm" action="{{ url_for('predict') }}" method="POST"
-                        enctype="multipart/form-data">
-
-                        <!-- Drag & Drop Upload Zone -->
-                        <div class="upload-zone" id="uploadZone">
-                            <div class="upload-icon">
-                                <i class="bi bi-cloud-arrow-up-fill"></i>
-                            </div>
-                            <h4>Drag &amp; Drop your food image</h4>
-                            <p>Supports PNG, JPG, JPEG, WEBP, BMP — Max 16MB</p>
-                            <span class="browse-btn">
-                                <i class="bi bi-folder2-open"></i> Browse Files
-                            </span>
-                            <input type="file" name="image" id="imageInput" accept=".png,.jpg,.jpeg,.webp,.bmp" hidden>
-
-                            <!-- Image Preview -->
-                            <div class="image-preview-container" id="imagePreview">
-                                <img src="" alt="Preview" id="previewImg">
-                                <div class="file-name" id="fileName"></div>
-                            </div>
-                        </div>
-
-                        <!-- Model Selector -->
-                        <div class="model-selector">
-                            <label for="modelSelect">
-                                <i class="bi bi-diagram-3-fill"></i> Select AI Model
-                            </label>
-                            <select name="model" id="modelSelect">
-                                {% for key, name in models.items() %}
-                                <option value="{{ key }}">{{ name }}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-
-                        <!-- Predict Button -->
-                        <button type="submit" class="predict-btn" id="predictBtn" disabled>
-                            <i class="bi bi-lightning-charge-fill"></i>
-                            Classify Food
-                        </button>
-                    </form>
-                </div>
-            </div>
-
-            <!-- ─── Right Column: Class Labels ─── -->
-            <div class="col-lg-5 animate-fade-in-up stagger-2">
-                <div class="glass-card-static p-4">
-                    <h5 class="section-title">
-                        <i class="bi bi-collection-fill"></i>
-                        34 Food Categories
-                    </h5>
-                    <div class="class-grid">
-                        {% for label in class_labels %}
-                        <div class="class-card-item">
-                            <div class="class-card-img"
-                                style="background-image: url('{{ url_for('static', filename='images/classes/' + label + '.jpg') }}');">
-                            </div>
-                            <div class="class-card-name">{{ label.replace('_', ' ').title() }}</div>
-                        </div>
-                        {% endfor %}
-                    </div>
-                </div>
-            </div>
+        <div class="hint">Or drag and drop an image <span>·</span> Up to 10 MB</div>
+      </div>
+    </section>
+    <section id="workspace" hidden aria-label="Meal analysis">
+      <button id="reset" class="link">{{ icon('arrow-left') }}Back to analyzer</button>
+      <div class="split">
+        <div id="visual">
+          <div class="photo"><img id="photo" alt="Selected meal"><div id="scan" hidden></div></div>
+          <p id="quality"></p>
+          <button class="link" data-upload>{{ icon('replace') }}Change photo</button>
         </div>
-    </div>
-
-    <!-- ═══ Footer ═══ -->
-    <footer class="footer-custom">
-        <div class="container">
-            <p>
-                <i class="bi bi-lightning-fill"></i>
-                Powered by <span class="footer-brand">Karthik Vana</span> | Data Engineer | AI Engineer
-            </p>
+        <div class="panel">
+          <div id="review">
+            <div class="eyebrow">{{ icon('scan-line') }} PHOTO ANALYSIS</div>
+            <h1 tabindex="-1" id="reviewTitle">Ready to scan?</h1>
+            <p id="message" role="status"></p>
+            <label id="modelLabel" hidden>Recognition model<select id="model"></select></label>
+            <div id="alternatives"></div>
+            <button class="btn solid" id="analyze">{{ icon('sparkles') }}Analyze photo</button>
+            <button class="link" id="cancel" hidden>Cancel analysis</button>
+            <button class="link" data-library>Choose food manually {{ icon('arrow-right') }}</button>
+          </div>
+          <div id="nutrition" hidden>
+            <div class="eyebrow" id="method"></div>
+            <h1 id="dish" tabindex="-1"></h1>
+            <button class="link" data-library>{{ icon('replace') }}Change food</button>
+            <details id="predictions"><summary>Other predictions</summary><div id="options"></div></details>
+            <div class="portion">
+              <label for="grams">Serving size</label>
+              <div><button id="less" class="icon-btn" aria-label="Subtract 25 grams">{{ icon('minus') }}</button>
+                <input type="number" id="grams" min="1" max="2000" step="1" value="100" aria-describedby="range" required><span>g</span>
+              <button id="more" class="icon-btn" aria-label="Add 25 grams">{{ icon('plus') }}</button></div>
+            </div>
+            <p id="range" role="alert" hidden>Enter a whole number from 1 to 2,000 grams.</p>
+            <div id="values">
+              <div class="calories" aria-live="polite"><span>{{ icon('flame') }} Estimated energy</span><strong><span id="cal"></span> kcal</strong></div>
+              <div class="bars" aria-hidden="true"><i></i><i></i><i></i></div>
+              <div id="macros" class="macros"></div>
+              <details><summary>More nutrients</summary><dl id="micros"></dl></details>
+              <details><summary>Sources &amp; recipe assumptions</summary><p id="basis"></p><ul id="sources"></ul></details>
+            </div>
+            <p class="muted" id="disclaimer"></p>
+            <button class="btn solid" data-upload>{{ icon('scan-line') }}Scan another meal</button>
+          </div>
         </div>
-    </footer>
+      </div>
+    </section>
 
-    <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <!-- Custom JS -->
-    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <section id="examples" aria-labelledby="sample-title">
+      <div class="section-head">
+        <h2 id="sample-title">Try a sample</h2>
+        <button class="link" data-library>View all 34 foods {{ icon('arrow-right') }}</button>
+      </div>
+      <div class="samples">
+      {% for key in ['pizza','masala_dosa','sushi','burger','fried_rice','cheesecake'] %}
+        <button data-sample="{{ key }}" aria-label="Analyze sample {{ key|replace('_',' ')|title }}">
+          <img src="/static/images/classes/{{ key }}.jpg" alt="" width="420" height="420">
+          <span>{{ key|replace('_',' ')|title }}{{ icon('arrow-up-right') }}</span>
+        </button>
+      {% endfor %}
+      </div>
+    </section>
+  </main>
+
+  <footer class="frame">
+    <span>{{ icon('shield-check') }} Photos are processed in memory and never saved by the app.</span>
+    <button data-help>About FoodVision</button>
+  </footer>
+  <div id="drop" hidden>{{ icon('cloud-upload') }}Drop one photo to scan</div>
+  <dialog id="library" aria-labelledby="libTitle">
+    <div class="section-head"><h2 id="libTitle">Food library</h2><button class="icon-btn" data-close aria-label="Close library">{{ icon('x') }}</button></div>
+    <p>Choose a dish to see nutrition estimates.</p>
+    <label class="search">{{ icon('search') }}<input type="search" id="filter" placeholder="Search 34 foods" aria-label="Search foods" autofocus></label>
+    <div id="foods"></div><p id="empty" role="status" hidden>No matches. Try another name.</p>
+  </dialog>
+  <dialog id="help" aria-labelledby="helpTitle">
+    <div class="section-head"><h2 id="helpTitle">How it works</h2><button class="icon-btn" data-close aria-label="Close guide">{{ icon('x') }}</button></div>
+    <h3>{{ icon('camera') }}Start with one dish</h3>
+    <p>Center the food in good light. Use a still JPEG, PNG, WebP or BMP up to 10 MB and 16 megapixels. The scanner checks the photo before you send it.</p>
+    <h3>{{ icon('scan-line') }}Check the match</h3>
+    <p>FoodVision compares your photo with 34 dishes. Confidence is a model score, not verified accuracy. Similar foods and mixed plates can confuse it. Change the food if the suggestion is wrong.</p>
+    <h3>{{ icon('salad') }}Adjust your portion</h3>
+    <p>Enter the weight you ate. Estimates use USDA FoodData Central entries and representative recipes. A photo can’t determine weight, hidden ingredients or allergens.</p>
+    <p class="muted">Only the theme is saved on this device. The app discards photos after analysis. The sample illustrations run through the same scanner as uploads.</p>
+    <p>Created by <a href="https://github.com/karthik-vana/FoodVision-AI" target="_blank" rel="noopener">Karthik Vana {{ icon('arrow-up-right') }}</a></p>
+  </dialog>
+  <dialog id="viewfinder" aria-labelledby="cameraTitle">
+    <div class="section-head"><h2 id="cameraTitle">Take a photo</h2><button class="icon-btn" data-close aria-label="Close camera">{{ icon('x') }}</button></div>
+    <video id="video" autoplay playsinline muted></video>
+    <p role="status" id="camStatus">Allow camera access to frame your meal.</p>
+    <button id="capture" class="btn solid" disabled>{{ icon('camera') }}Take photo</button>
+    <button class="link" id="fallback">Use device photo picker</button>
+  </dialog>
 </body>
-
 </html>

@@ -1,0 +1,124 @@
+const { test, expect } = require('@playwright/test');
+const axe = require('axe-core');
+const fs = require('node:fs');
+
+async function audit(page) {
+  if (!(await page.evaluate(() => !!window.axe))) await page.evaluate(axe.source);
+  const problems = await page.evaluate(async () => {
+    const { violations } = await window.axe.run({
+      runOnly: {
+        type: 'tag',
+        values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'],
+      },
+    });
+    return violations.map((issue) => [issue.id, issue.nodes.map((item) => item.target)]);
+  });
+  expect.soft(problems).toEqual([]);
+}
+
+test('responsive home, accessible themes and searchable food library', async ({ page }) => {
+  await page.goto('/');
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 840 });
+    await expect(page.locator('#intro')).toBeVisible();
+    expect(await page.evaluate(() => document.body.scrollWidth <= innerWidth)).toBe(true);
+  }
+  await audit(page);
+  await page.getByLabel('Switch to dark theme').click();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await audit(page);
+  await page.getByRole('button', { name: 'How it works' }).click();
+  await expect(page.locator('#help')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: 'Food library' }).click();
+  await expect(page.locator('#foods button')).toHaveCount(34);
+  await audit(page);
+  await page.locator('#filter').fill('chicken curry');
+  await page.locator('#foods button').click();
+  await expect(page.locator('#dish')).toHaveText('Chicken Curry');
+  await expect(page.locator('#cal')).not.toBeEmpty();
+  await audit(page);
+});
+
+test('real multipart upload, serving calculations, sources and corrections', async ({ page }) => {
+  await page.goto('/');
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Upload photo' }).click();
+  await (await chooser).setFiles('static/images/classes/pizza.jpg');
+  await expect(page.locator('#quality')).toContainText('detail');
+  await page.locator('#analyze').click();
+  await expect(page.locator('#dish')).toHaveText('Pizza');
+  await expect(page.locator('#method')).toContainText('confidence');
+  await expect(page.locator('#cal')).toHaveText('266');
+  await page.locator('#more').click();
+  await expect(page.locator('#grams')).toHaveValue('125');
+  await page.locator('#less').click();
+  await page.locator('#grams').fill('0');
+  await expect(page.locator('#values')).toBeHidden();
+  await page.locator('#grams').fill('200');
+  await expect(page.locator('#cal')).toHaveText('532');
+  await page.getByText('More nutrients').click();
+  await expect(page.locator('#micros')).toContainText('Calcium');
+  await page.getByText('Sources & recipe assumptions').click();
+  await expect(page.locator('#sources a')).toHaveAttribute('href', /173292/);
+  await page.getByText('Other predictions').click();
+  await page.locator('#options button').nth(1).click();
+  await expect(page.locator('#dish')).not.toHaveText('Pizza');
+  await page.getByRole('button', { name: 'Change food' }).click();
+  await page.locator('#filter').fill('kaathi');
+  await page.locator('#foods button').click();
+  await expect(page.locator('#dish')).toHaveText('Kaathi Rolls');
+  await expect(page.locator('#grams')).toHaveValue('200');
+  await page.locator('#reset').click();
+  await expect(page.locator('#photo')).not.toHaveAttribute('src', /blob/);
+});
+
+test('drop, invalid photo, interrupted scan, network error and recovery', async ({ page }) => {
+  await page.goto('/');
+  await page
+    .locator('#upload')
+    .setInputFiles({ name: 'fake.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('bad') });
+  await expect(page.locator('#alert')).toBeVisible();
+  const bytes = fs.readFileSync('static/images/classes/pizza.jpg').toString('base64');
+  await page.evaluate((data) => {
+    const transfer = new DataTransfer();
+    const array = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+    transfer.items.add(new File([array], 'food.jpg', { type: 'image/jpeg' }));
+    window.dispatchEvent(new DragEvent('drop', { dataTransfer: transfer }));
+  }, bytes);
+  await expect(page.locator('#analyze')).toBeVisible();
+  let release;
+  const wait = new Promise((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/predict', async (route) => {
+    await wait;
+    await route.abort();
+  });
+  await page.locator('#analyze').click();
+  await expect(page.locator('#scan')).toBeVisible();
+  await page.locator('#cancel').click();
+  release();
+  await page.locator('#analyze').click();
+  await expect(page.locator('#analyze')).toHaveText('Retry analysis');
+  await page.unroute('**/predict');
+  await page.locator('#analyze').click();
+  await expect(page.locator('#dish')).toHaveText('Pizza');
+});
+
+test('sample runs inference and camera can capture and release', async ({ page, browserName }) => {
+  await page.goto('/');
+  const response = page.waitForResponse((r) => r.url().endsWith('/predict'));
+  await page.locator('[data-sample=pizza]').click();
+  expect((await response).status()).toBe(200);
+  await expect(page.locator('#dish')).toHaveText('Pizza');
+  await page.locator('#reset').click();
+  if (browserName === 'chromium') {
+    await page.locator('#snap').click();
+    await page.locator('#capture').click();
+    await expect(page.locator('#review')).toBeVisible();
+    await expect.poll(() => page.locator('video').evaluate((el) => el.srcObject === null)).toBe(true);
+  }
+});
