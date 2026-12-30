@@ -91,11 +91,7 @@ def create_app(config_class=Config, *, predictor=None):
         return jsonify(
             status="ready" if ready else "unavailable",
             models_available=list(models),
-            on_demand=[
-                k
-                for k, m in engine.models.items()
-                if getattr(m, "remote", False) and m.session is None
-            ],
+            on_demand=[k for k, m in engine.models.items() if getattr(m, "pending", False)],
             total_classes=len(foods),
             cache=cache.state,
         ), 200 if ready else 503

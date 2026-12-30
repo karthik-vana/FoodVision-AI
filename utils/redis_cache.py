@@ -6,7 +6,7 @@ import time
 
 from redis.exceptions import RedisError
 
-from config import ARTIFACTS, CNN_DIGESTS, SIGLIP_VISION
+from config import ARTIFACTS, CNN_DIGESTS, REFITS, SIGLIP_VISION
 from utils.model_loader import PROMPTS_SHA
 from utils.transfer import HEAD_SHA, PLUS_SHA, SIG_TEXT_SHA
 
@@ -43,11 +43,14 @@ class RedisCache:
             return None
         if model == "plus":
             digest_id = f"{PLUS_SHA}:{SIG_TEXT_SHA}:{SIGLIP_VISION[1]}"
+        elif model in REFITS:
+            key, _, head = REFITS[model]
+            digest_id = f"{head}:{CNN_DIGESTS[key]}"
         elif model == "foodvision":
             digest_id = HEAD_SHA
         else:
             digest_id = CNN_DIGESTS.get(model, ARTIFACTS[model][1])
-        version = f"v6:{mime}:{model}:{digest_id}:{ARTIFACTS['clip'][1]}:{PROMPTS_SHA}"
+        version = f"v7:{mime}:{model}:{digest_id}:{ARTIFACTS['clip'][1]}:{PROMPTS_SHA}"
         digest = hmac.new(self.secret, version.encode(), "sha256")
         digest.update(image)
         return "fv:" + digest.hexdigest()

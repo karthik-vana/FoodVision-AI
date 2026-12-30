@@ -143,6 +143,11 @@ class Contract(unittest.TestCase):
             result = rank(scores, scores)
             self.assertEqual(result["decision"], decision)
             self.assertEqual(len(result["alternatives"]), 5 if not k else 0)
+        # Empty plate can win among individual screen labels on a real dish.
+        split = np.zeros(61)
+        split[:4] = 0.18
+        split[59] = 0.28
+        self.assertEqual(rank(split, split)["decision"], "uncertain")
         near_tie = np.array([0.53, 0.47] + [0.0] * 59)
         self.assertEqual(rank(near_tie, near_tie)["decision"], "uncertain")
 
@@ -183,7 +188,9 @@ class Service(unittest.TestCase):
         engine = app.extensions["engine"]
         self.assertIs(engine.models["clip"].embed, engine.models["foodvision"].embed)
         self.assertIn("foodvision", self.client.get("/api/foods").json["models"])
-        for key in ["clip", "foodvision"]:
+        self.assertIs(engine.models["clip"].embed, engine.models["plus"].embed)
+        self.assertIs(engine.models["resnet"], engine.models["resnet_refit"].model)
+        for key in ["clip", "foodvision", "plus"]:
             result = upload(self.client, model=key)
             self.assertEqual(result.json["model"], key)
             self.assertEqual(result.json["alternatives"][0]["food"], "pizza")

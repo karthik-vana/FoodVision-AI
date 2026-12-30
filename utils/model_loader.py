@@ -8,10 +8,19 @@ from threading import Lock
 import numpy as np
 from PIL import Image
 
-from config import ARTIFACTS, CNN_DIGESTS, FOODS, ROOT
+from config import ARTIFACTS, CNN_DIGESTS, FOODS, REFITS, ROOT
 from scripts.fetch import verify
+from utils.cnn_features import cnn_features
 from utils.image_preprocessor import preprocess
-from utils.transfer import classify, encoder, fusion_scores, plus_weights, softmax, weights
+from utils.transfer import (
+    classify,
+    encoder,
+    fusion_scores,
+    matrix_file,
+    plus_weights,
+    softmax,
+    weights,
+)
 
 PROMPTS_SHA = "cab79372c9793d4526fa32392426668c908c4f30f6123c3b84e07aa99ff82181"
 OTHER_START = len(FOODS)
@@ -106,7 +115,11 @@ class CompactCNN:
         self.lock = Lock()
         self.session = None
 
-    def __call__(self, image):
+    @property
+    def pending(self):
+        return self.remote and self.session is None
+
+    def outputs(self, image):
         import onnxruntime as ort
 
         with self.lock:
@@ -126,12 +139,36 @@ class CompactCNN:
                     raise ValueError("Unexpected model signature")
                 self.session = model
         pixels = np.ascontiguousarray(preprocess(image, self.key).transpose(0, 3, 1, 2))
-        name = self.session.get_outputs()[0].name
-        values = self.session.run([name], {"pixels": pixels})[0]
-        return probabilities(values[0], len(FOODS))
+        values, pooled = self.session.run(None, {"pixels": pixels})
+        return probabilities(values[0], len(FOODS)), pooled[0]
+
+    def __call__(self, image):
+        return self.outputs(image)[0]
+
+
+class RefitCNN:
+    """Use the original backbone with an independently trained output layer."""
+
+    def __init__(self, key, model):
+        self.model = model
+        _, channels, digest = REFITS[key]
+        self.head = matrix_file(
+            ROOT / "data" / (key + ".npy"), digest, (len(FOODS), channels + 2 * len(FOODS) + 1)
+        )
+
+    @property
+    def pending(self):
+        return self.model.pending
+
+    def __call__(self, image):
+        features = cnn_features(*self.model.outputs(image))
+        scores = softmax(self.head[:, :-1] @ features + self.head[:, -1])
+        return probabilities(scores, len(FOODS))
 
 
 def load(key, base=None, *, original=False):
+    if key in REFITS:
+        return RefitCNN(key, base or CompactCNN(REFITS[key][0]))
     if key in CNN_DIGESTS and not original:
         return CompactCNN(key)
     if key == "plus":

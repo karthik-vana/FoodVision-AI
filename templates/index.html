@@ -175,13 +175,13 @@
     <details>
       <summary>02 &nbsp; Training the original networks</summary>
       <p>I used Python, TensorFlow and Keras to compare three approaches. My Custom CNN learns visual patterns from the training photos. VGG16 and ResNet50 reuse features from pretrained networks and learn a classifier for the 34 dishes.</p>
-      <p>All three take 256 × 256 images. VGG16 and the Custom CNN use scaled RGB values. ResNet50 needs its own channel order and mean subtraction. Each model now receives the same input preparation used during training.</p>
+      <p>All three take 256 × 256 images. VGG16 and the Custom CNN use scaled RGB values. ResNet50 needs its own channel order and mean subtraction. Each model now receives the same input preparation used during training. I retrained the final classifiers on newer photographs and kept the improved VGG16 and ResNet50 versions alongside the originals. The new Custom CNN classifier did worse on the 34-dish test, so the app keeps the original.</p>
     </details>
     <details>
       <summary>03 &nbsp; Improving recognition</summary>
       <p>I added CLIP to compare images with text descriptions and screen unrelated inputs. I then trained a classifier on 512 additional licensed photographs. I grouped photos by photographer during validation so that work by the same photographer stayed in one fold.</p>
       <p id="trainingStory">For FoodVision Plus, I trained a second classifier on 510 verified photos. It combines a center crop from CLIP with a whole-photo view from SigLIP 2. I compared both views against food descriptions and learned how much weight to give each from five groups of training images.</p>
-      <p>The scanner shows the highest-scoring supported dish directly. The three original networks run as compact ONNX models with 8-bit weights. The percentage describes the model’s score on that image. A similar-looking dish can still rank first. Open Other predictions or Change food to correct it.</p>
+      <p>On a test of two photos per dish, FoodVision Plus ranked 51 of 68 correctly. The scanner shows the highest-scoring supported dish directly. The three original networks run as compact ONNX models with 8-bit weights. The percentage describes the model’s score on that image. A similar-looking dish can still rank first. Open Other predictions or Change food to correct it.</p>
     </details>
     <details>
       <summary>04 &nbsp; Calculating nutrition</summary>

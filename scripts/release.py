@@ -63,6 +63,8 @@ def smoke(host):
                 "clip",
                 "vgg16",
                 "resnet",
+                "resnet_refit",
+                "vgg16_refit",
                 "custom_cnn",
             } <= set(data["models_available"]):
                 raise ValueError("Missing recognition models")

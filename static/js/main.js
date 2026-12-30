@@ -49,11 +49,22 @@ async function loadCatalog() {
     const data = await response.json();
     foods = data.foods;
     models = data.models;
-    $('model').replaceChildren(
-      ...Object.entries(models).map(
-        ([value, name]) => new Option(name, value, false, value === data.default),
-      ),
-    );
+    const groups = [
+      ['FoodVision', ['plus', 'foodvision']],
+      ['Retrained networks', Object.keys(models).filter((key) => key.endsWith('_refit'))],
+      ['Original networks', ['vgg16', 'resnet', 'custom_cnn']],
+      ['Text comparison', ['clip']],
+    ];
+    $('model').replaceChildren();
+    for (const [label, keys] of groups) {
+      const group = node('optgroup');
+      group.label = label;
+      for (const key of keys) {
+        if (models[key]) group.append(new Option(models[key], key, false, key === data.default));
+      }
+      if (group.children.length) $('model').append(group);
+    }
+    if (models[data.default]) $('model').value = data.default;
     updateModelPicker();
     if (!models[data.default])
       notice('Photo analysis is unavailable. You can still explore the food library.', loadCatalog);
@@ -308,7 +319,7 @@ async function analyze() {
     prediction = result;
     if (result.alternatives.length) {
       const best = result.alternatives[0];
-      const confidence = result.decision === 'uncertain' ? ' · Low confidence' : '';
+      const confidence = result.decision === 'uncertain' ? ' · Tentative' : '';
       showNutrition(best.food, models[result.model] + ' · ' + percent(best.confidence) + ' score' + confidence);
     } else {
       $('analyze').hidden = true;
@@ -344,11 +355,13 @@ function updateModelPicker() {
     foodvision: 'Faster scan using a classifier trained on all 34 dishes.',
     clip: 'Compares the photo directly with text descriptions.',
     vgg16: 'Original VGG16 network. Less accurate than FoodVision Plus on the test photos.',
+    vgg16_refit: 'New classifier trained on 510 photos using the original VGG16 features.',
+    resnet_refit: 'New classifier trained on 510 photos using the original ResNet50 features.',
     resnet: 'Original ResNet50 network. Poor results in testing, even at high scores.',
     custom_cnn: 'Original Custom CNN. Useful for comparing results. Accuracy was low in testing.',
   };
   $('modelNote').textContent = tips[key] || '';
-  if (['vgg16', 'resnet', 'custom_cnn'].includes(key)) {
+  if (key.endsWith('_refit') || ['vgg16', 'resnet', 'custom_cnn'].includes(key)) {
     $('modelNote').textContent += ' The first scan may take longer.';
   }
   $('compare').hidden = !prediction || key === prediction.model;

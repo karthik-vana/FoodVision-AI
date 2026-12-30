@@ -208,7 +208,7 @@ test('library photos can be tapped, dragged and compared across models', async (
   expect((await trained.json()).model).toBe('foodvision');
   await expect(page.locator('#compare')).toBeHidden();
   if (page.context().browser().browserType().name() === 'chromium') {
-    for (const key of ['vgg16', 'custom_cnn', 'resnet']) {
+    for (const key of ['vgg16', 'custom_cnn', 'resnet', 'resnet_refit', 'vgg16_refit']) {
       await page.locator('#model').selectOption(key);
       const inference = page.waitForResponse((r) => r.url().endsWith('/predict'));
       await page.locator('#compare').click();

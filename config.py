@@ -9,9 +9,23 @@ MODEL_NAMES = {
     "plus": "FoodVision Plus",
     "foodvision": "FoodVision · CLIP classifier",
     "clip": "CLIP ViT-B/32",
+    "resnet_refit": "ResNet50 · retrained",
+    "vgg16_refit": "VGG16 · retrained",
     "vgg16": "VGG16",
     "resnet": "ResNet50",
     "custom_cnn": "Custom CNN",
+}
+REFITS = {
+    "vgg16_refit": (
+        "vgg16",
+        512,
+        "5518b8ff540a27ee92b7b7c59867261e6ecfd49269fc4a52cab902353b068d96",
+    ),
+    "resnet_refit": (
+        "resnet",
+        2048,
+        "389f51a2756b8e11e8c75efcc30e35ce2721997486952e02fa24afc6a18e610e",
+    ),
 }
 CNN_DIGESTS = {
     "vgg16": "02354eeee380329e4f7fc3a2d3b13452490a3ab5689bef2a369cc01b0fab8d7c",
