@@ -57,10 +57,18 @@ def smoke(host):
             data = json.load(res)
             if route == "/ready" and data["status"] != "ready":
                 raise ValueError("Not ready")
+            if route == "/ready" and not {"foodvision", "clip"} <= set(data["models_available"]):
+                raise ValueError("Missing recognition models")
             if route == "/api/foods":
                 foods = data["foods"]
                 if len(foods) != 34 or foods["pizza"]["per_100g"]["calories_kcal"] != 266:
                     raise ValueError("Incomplete or unexpected nutrition catalog")
+    with urllib.request.urlopen(host + "/static/gallery/pizza/index.json", timeout=30) as res:
+        if len(json.load(res)) != 10:
+            raise ValueError("Missing gallery credits")
+    with urllib.request.urlopen(host + "/static/gallery/pizza/1.webp", timeout=30) as res:
+        if res.read(12)[8:] != b"WEBP":
+            raise ValueError("Missing gallery photo")
     from scripts.load_test import BODY
 
     request = urllib.request.Request(
@@ -70,9 +78,13 @@ def smoke(host):
     )
     with urllib.request.urlopen(request, timeout=60) as res:
         result = json.load(res)
-        if result["decision"] != "match" or result["alternatives"][0]["food"] != "pizza":
+        if (
+            result["model"] != "foodvision"
+            or result["decision"] != "match"
+            or result["alternatives"][0]["food"] != "pizza"
+        ):
             raise ValueError("Unexpected inference result")
-    print("Health, readiness, catalog and multipart pizza check passed", host)
+    print("Health, models, gallery, catalog and multipart pizza check passed", host)
 
 
 def deploy(expected):

@@ -1109,3 +1109,116 @@ dl {
     scroll-behavior: auto !important;
   }
 }
+
+.mode-switch {
+  display: flex;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--bg);
+  margin-top: 18px;
+  gap: 4px;
+}
+.mode-switch button {
+  flex: 1;
+  font-size: 0.94rem;
+  min-height: 42px;
+  border-radius: 10px;
+  color: var(--muted);
+  font-weight: 650;
+}
+.mode-switch button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--surface);
+}
+#galleryTitle {
+  margin: 5px 0 0;
+  font-size: 1.32rem;
+}
+#tiles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin: 16px 0;
+}
+#tiles button {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  aspect-ratio: 1;
+  cursor: grab;
+  background: var(--tint);
+}
+#tiles img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  display: block;
+}
+#tiles span {
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  color: white;
+  background: #102c23e6;
+  border-radius: 30px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 3px 7px;
+}
+#galleryDrop {
+  border: 2px dashed var(--accent);
+  background: var(--bg);
+  color: var(--accent);
+  border-radius: 12px;
+  padding: 18px 8px;
+  text-align: center;
+  font-size: 0.94rem;
+  font-weight: 650;
+}
+#galleryDrop.over {
+  background: var(--tint);
+  border-style: solid;
+}
+#galleryDrop svg {
+  margin-right: 6px;
+  pointer-events: none;
+}
+#credits {
+  margin-top: 12px;
+}
+#creditList {
+  font-size: 0.84rem;
+  padding-left: 24px;
+  overflow-wrap: anywhere;
+}
+#creditList li {
+  margin-bottom: 8px;
+}
+#modelLabel {
+  margin: 12px 0;
+  text-align: left;
+  font-size: 0.95rem;
+}
+#modelLabel label {
+  font-weight: 650;
+}
+#modelNote {
+  margin-top: 6px;
+  font-size: 0.86rem;
+}
+#compare {
+  margin-top: 10px;
+}
+@media (max-width: 540px) {
+  #tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+  #tiles button {
+    aspect-ratio: 1.34;
+  }
+  #galleryDrop {
+    font-size: 0.85rem;
+    padding: 12px 6px;
+  }
+}

@@ -54,7 +54,7 @@ async function loadCatalog() {
         ([value, name]) => new Option(name, value, false, value === data.default),
       ),
     );
-    $('modelLabel').hidden = Object.keys(models).length <= 1;
+    updateModelPicker();
     if (!models[data.default])
       notice('Photo analysis is unavailable. You can still explore the food library.', loadCatalog);
     return true;
@@ -77,10 +77,8 @@ all('[data-library]').forEach(
   (button) =>
     (button.onclick = async () => {
       if (!(await ready())) return;
-      $('filter').value = '';
       $('library').showModal();
-      renderLibrary();
-      $('filter').focus();
+      libraryMode(false);
     }),
 );
 function renderLibrary() {
@@ -96,9 +94,11 @@ function renderLibrary() {
     img.loading = 'lazy';
     button.append(img, food.name);
     button.onclick = () => {
+      if (photoMode) return showGallery(key);
       $('library').close();
       cancelPending();
       if (!currentFile) {
+        $('modelLabel').hidden = true;
         $('photo').src = food.photo;
         $('photo').alt = food.name;
         $('quality').textContent = 'Food library illustration';
@@ -193,6 +193,7 @@ async function prepare(file, automatic = false) {
     if (!(await ready()) || version !== revision) return;
     clearPhoto();
     currentFile = file;
+    updateModelPicker();
     imageURL = url;
     $('photo').src = url;
     $('photo').alt = 'Meal selected for analysis';
@@ -275,6 +276,11 @@ function choices(target) {
 const percent = (score) => numeric.format(score * 100) + '%';
 async function analyze() {
   if (!currentFile || request) return;
+  $('review').hidden = false;
+  $('nutrition').hidden = true;
+  $('analyze').hidden = false;
+  $('compare').hidden = true;
+  prediction = null;
   const payload = new FormData();
   payload.append('image', currentFile, 'meal.' + formats[currentFile.type]);
   if ($('model').value) payload.append('model', $('model').value);
@@ -325,10 +331,19 @@ async function analyze() {
   }
 }
 $('analyze').onclick = analyze;
-$('model').onchange = () => {
-  $('analyze').hidden = false;
-  $('analyze').textContent = 'Analyze photo';
-};
+function updateModelPicker() {
+  const key = $('model').value;
+  $('modelLabel').hidden = !currentFile || Object.keys(models).length <= 1;
+  $('modelNote').textContent =
+    key === 'foodvision'
+      ? 'Trained on food photos from all 34 dishes. Check the suggested match.'
+      : key === 'clip'
+        ? 'Compares the photo with food descriptions using CLIP.'
+        : 'Research model. Check every suggestion.';
+  $('compare').hidden = !prediction || key === prediction.model;
+}
+$('model').onchange = updateModelPicker;
+$('compare').onclick = analyze;
 $('cancel').onclick = () => {
   cancelPending();
   $('reviewTitle').textContent = 'Analysis canceled';
@@ -343,6 +358,7 @@ function showNutrition(key, method) {
   $('nutrition').hidden = false;
   $('review').hidden = true;
   $('method').textContent = method;
+  updateModelPicker();
   $('dish').textContent = activeFood.name;
   $('predictions').hidden = !prediction?.alternatives.length;
   if (prediction) choices('options');
@@ -476,3 +492,126 @@ window.addEventListener('pagehide', () => {
   $('workspace').hidden = true;
   $('intro').hidden = $('examples').hidden = false;
 });
+
+// Gallery labels are for browsing only. Only the file bytes and model reach inference.
+let photoMode = false;
+let libraryVersion = 0;
+let draggedExample = null;
+const dropTarget = $('galleryDrop');
+function libraryMode(photos) {
+  photoMode = photos;
+  libraryVersion++;
+  $('gallery').hidden = true;
+  $('libraryList').hidden = false;
+  $('filter').value = '';
+  $('lookup').setAttribute('aria-pressed', String(!photos));
+  $('examplesMode').setAttribute('aria-pressed', String(photos));
+  $('libraryHint').textContent = photos
+    ? 'Choose a dish to try 10 photos in the analyzer.'
+    : 'Choose a dish to see nutrition estimates.';
+  renderLibrary();
+  $('foods').scrollTop = 0;
+  $('filter').focus();
+}
+$('lookup').onclick = () => libraryMode(false);
+$('examplesMode').onclick = () => libraryMode(true);
+$('backFoods').onclick = () => libraryMode(true);
+$('library').onclose = () => {
+  libraryVersion++;
+  endDrag();
+};
+function endDrag() {
+  draggedExample = null;
+  dropTarget.classList.remove('over');
+}
+async function chooseExample(url) {
+  if (!$('library').open || $('gallery').hidden) return;
+  const version = ++libraryVersion;
+  $('galleryHint').textContent = 'Loading photo…';
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
+    if (!response.ok) throw Error();
+    const blob = await response.blob();
+    if (libraryVersion !== version) return;
+    $('library').close();
+    await prepare(new File([blob], 'example.webp', { type: 'image/webp' }));
+  } catch {
+    if (version === libraryVersion)
+      $('galleryHint').textContent = 'Could not load the photo. Select it again to retry.';
+  }
+}
+dropTarget.ondragover = (event) => {
+  if (!draggedExample) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect = 'copy';
+  dropTarget.classList.add('over');
+};
+dropTarget.ondragleave = () => dropTarget.classList.remove('over');
+dropTarget.ondrop = (event) => {
+  event.preventDefault();
+  event.stopPropagation();
+  if (draggedExample) chooseExample(draggedExample);
+  endDrag();
+};
+async function showGallery(key) {
+  const version = ++libraryVersion;
+  const name = foods[key].name;
+  $('libraryList').hidden = true;
+  $('gallery').hidden = false;
+  $('galleryTitle').textContent = name;
+  $('galleryTitle').focus();
+  $('galleryHint').textContent = 'Loading examples…';
+  $('tiles').replaceChildren();
+  $('credits').open = false;
+  $('credits').hidden = true;
+  $('creditList').replaceChildren();
+  const path = '/static/gallery/' + key + '/';
+  try {
+    const response = await fetch(path + 'index.json', { signal: AbortSignal.timeout(15000) });
+    if (!response.ok) throw Error();
+    const rows = await response.json();
+    if (version !== libraryVersion) return;
+    for (const [index, item] of rows.entries()) {
+      const url = path + (index + 1) + '.webp';
+      const btn = node('button');
+      btn.setAttribute('aria-label', 'Use ' + name + ' photo ' + (index + 1));
+      const photo = node('img');
+      photo.src = url;
+      photo.alt = '';
+      photo.draggable = false;
+      btn.draggable = true;
+      btn.ondragstart = (event) => {
+        draggedExample = url;
+        event.dataTransfer.setData('text/plain', url);
+        event.dataTransfer.effectAllowed = 'copy';
+      };
+      btn.ondragend = endDrag;
+      btn.onclick = () => chooseExample(url);
+      btn.append(photo, node('span', String(index + 1)));
+      $('tiles').append(btn);
+      const li = node('li');
+      const attribution = node('a', item.author || 'Wikimedia Commons');
+      attribution.href = item.source;
+      attribution.target = '_blank';
+      attribution.rel = 'noopener noreferrer';
+      li.append(attribution, ' · ');
+      const license = node(item.license_url ? 'a' : 'span', item.license);
+      if (item.license_url) {
+        license.href = item.license_url;
+        license.target = '_blank';
+        license.rel = 'noopener noreferrer';
+      }
+      li.append(license);
+      $('creditList').append(li);
+    }
+    $('galleryHint').textContent = 'Tap a photo or drag it below. Choose your model on the next screen.';
+    $('credits').hidden = false;
+  } catch {
+    if (version !== libraryVersion) return;
+    $('galleryHint').textContent = 'Photos could not load. ';
+    const btn = node('button', 'Retry');
+    btn.className = 'link';
+    btn.onclick = () => showGallery(key);
+    $('galleryHint').append(btn);
+  }
+}

@@ -60,6 +60,12 @@
         <div id="visual">
           <div class="photo"><img id="photo" alt="Selected meal"><div id="scan" hidden></div></div>
           <p id="quality"></p>
+          <div id="modelLabel" hidden>
+            <label for="model">Recognition model</label>
+            <select id="model" aria-describedby="modelNote"></select>
+            <p id="modelNote" class="muted"></p>
+            <button id="compare" class="btn solid" hidden>Analyze with selected model</button>
+          </div>
           <button class="link" data-upload>{{ icon('replace') }}Change photo</button>
         </div>
         <div class="panel">
@@ -67,7 +73,6 @@
             <div class="eyebrow">{{ icon('scan-line') }} PHOTO ANALYSIS</div>
             <h1 tabindex="-1" id="reviewTitle">Ready to scan?</h1>
             <p id="message" role="status"></p>
-            <label id="modelLabel" hidden>Recognition model<select id="model"></select></label>
             <div id="alternatives"></div>
             <button class="btn solid" id="analyze">{{ icon('sparkles') }}Analyze photo</button>
             <button class="link" id="cancel" hidden>Cancel analysis</button>
@@ -122,9 +127,23 @@
   <div id="drop" hidden>{{ icon('cloud-upload') }}Drop one photo to scan</div>
   <dialog id="library" aria-labelledby="libTitle">
     <div class="section-head"><h2 id="libTitle">Food library</h2><button class="icon-btn" data-close aria-label="Close library">{{ icon('x') }}</button></div>
-    <p>Choose a dish to see nutrition estimates.</p>
+    <div class="mode-switch" role="group" aria-label="Library view">
+      <button id="lookup" aria-pressed="true">Nutrition</button>
+      <button id="examplesMode" aria-pressed="false">Try photos</button>
+    </div>
+    <div id="libraryList">
+    <p id="libraryHint">Choose a dish to see nutrition estimates.</p>
     <label class="search">{{ icon('search') }}<input type="search" id="filter" placeholder="Search 34 foods" aria-label="Search foods" autofocus></label>
     <div id="foods"></div><p id="empty" role="status" hidden>No matches. Try another name.</p>
+    </div>
+    <section id="gallery" aria-labelledby="galleryTitle" hidden>
+      <button class="link" id="backFoods">{{ icon('arrow-left') }}All foods</button>
+      <h3 tabindex="-1" id="galleryTitle"></h3>
+      <p id="galleryHint" role="status"></p>
+      <div id="tiles"></div>
+      <div id="galleryDrop">{{ icon('scan-line') }} Drop a photo here to analyze</div>
+      <details id="credits"><summary>Photo credits and licenses</summary><p>From Wikimedia Commons. Photos resized and converted to WebP. Each retains its original license.</p><ol id="creditList"></ol></details>
+    </section>
   </dialog>
   <dialog id="help" aria-labelledby="helpTitle">
     <div class="section-head"><h2 id="helpTitle">How it works</h2><button class="icon-btn" data-close aria-label="Close guide">{{ icon('x') }}</button></div>
@@ -134,7 +153,7 @@
     <p>FoodVision compares your photo with 34 dishes. Confidence is a model score. Even high scores can be wrong. Similar foods and mixed plates can confuse it. Change the food if the suggestion is wrong.</p>
     <h3>{{ icon('salad') }}Adjust your portion</h3>
     <p>Enter the weight you ate. Estimates use USDA FoodData Central entries and representative recipes. A photo can’t determine weight, hidden ingredients or allergens.</p>
-    <p class="muted">Only the theme is saved on this device. The app discards photos after analysis. The sample illustrations run through the same scanner as uploads.</p>
+    <p class="muted">Only the theme is saved on this device. The app discards photos after analysis. All samples use the same scanner as uploads. In Food library, choose Try photos to explore ten examples per dish.</p>
     <p>Created by <a href="https://github.com/karthik-vana/FoodVision-AI" target="_blank" rel="noopener">Karthik Vana {{ icon('arrow-up-right') }}</a></p>
   </dialog>
   <dialog id="viewfinder" aria-labelledby="cameraTitle">

@@ -70,6 +70,37 @@ class Contract(unittest.TestCase):
         self.assertGreater(data["chicken_curry"]["per_100g"]["protein_g"], 10)
         self.assertGreater(data["kaathi_rolls"]["per_100g"]["protein_g"], 10)
 
+    def test_gallery_and_data_splits(self):
+        seen = set()
+        pixels = set()
+        for key in FOODS:
+            base = ROOT / "static/gallery" / key
+            credits = json.loads((base / "index.json").read_text())
+            self.assertEqual(len(credits), 10)
+            for number, row in enumerate(credits, 1):
+                path = base / f"{number}.webp"
+                with Image.open(path) as photo:
+                    self.assertEqual(photo.format, "WEBP")
+                    photo.verify()
+                pixels.add(hashlib.sha256(path.read_bytes()).hexdigest())
+                self.assertTrue(row["license"])
+                self.assertTrue(
+                    row["source"].startswith("https://commons.wikimedia.org/wiki/File:")
+                )
+                self.assertNotIn(row["source"], seen)
+                seen.add(row["source"])
+        self.assertEqual(len(pixels), 340)
+        digests = set()
+        for name in ["training", "holdout", "evaluation"]:
+            rows = json.loads((ROOT / "docs" / f"{name}.json").read_text())
+            if name != "evaluation":
+                self.assertEqual(set(FOODS), {r["label"] for r in rows})
+            for row in rows:
+                self.assertNotIn(row["sha256"], digests)
+                self.assertNotIn(row["source"], seen)
+                digests.add(row["sha256"])
+                seen.add(row["source"])
+
     def test_preprocessing(self):
         photo = Image.new("RGB", (85, 111), (10, 80, 230))
         for key in ["custom_cnn", "vgg16", "resnet", "clip"]:
@@ -135,6 +166,16 @@ class Service(unittest.TestCase):
         self.assertLess(len(result.data), 1024)
         self.assertNotIn(b"image", result.data)
         self.assertEqual(result.headers["Cache-Control"], "no-store")
+
+    def test_shared_encoder_and_model_choice(self):
+        engine = app.extensions["engine"]
+        self.assertIs(engine.models["clip"].embed, engine.models["foodvision"].embed)
+        self.assertIn("foodvision", self.client.get("/api/foods").json["models"])
+        for key in ["clip", "foodvision"]:
+            result = upload(self.client, model=key)
+            self.assertEqual(result.json["model"], key)
+            self.assertEqual(result.json["alternatives"][0]["food"], "pizza")
+            self.assertEqual(result.json["decision"], "match")
 
     def test_gallery_labels(self):
         # Product examples are smoke checks, separate from the evaluation manifest.

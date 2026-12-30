@@ -136,3 +136,35 @@ test('uncertain sample requires a choice before showing nutrition', async ({ pag
   await expect(page.locator('#dish')).toHaveText('Masala Dosa');
   await expect(page.locator('#cal')).not.toBeEmpty();
 });
+
+test('library photos can be tapped or dragged and analyzed by either model', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Food library' }).click();
+  await page.locator('#examplesMode').click();
+  await page.locator('#filter').fill('pizza');
+  await page.locator('#foods button').click();
+  const tile = page.locator('#tiles button').first();
+  await expect(page.locator('#tiles button')).toHaveCount(10);
+  await expect(page.locator('#creditList li')).toHaveCount(10);
+  await page.locator('#credits summary').click();
+  await expect(page.locator('#creditList a').first()).toHaveAttribute('href', /commons.wikimedia.org/);
+  await page.locator('#credits summary').click();
+  if (page.context().browser().browserType().name() === 'chromium') {
+    await audit(page);
+    await tile.dragTo(page.locator('#galleryDrop'));
+  } else await tile.click();
+  await expect(page.locator('#review')).toBeVisible();
+  await expect(page.locator('#model')).toBeVisible();
+  await expect(page.locator('#model option')).toHaveCount(2);
+  await page.locator('#model').selectOption('clip');
+  const firstResponse = page.waitForResponse((r) => r.url().endsWith('/predict'));
+  await page.locator('#analyze').click();
+  const original = await firstResponse;
+  expect((await original.json()).model).toBe('clip');
+  await page.locator('#model').selectOption('foodvision');
+  const secondResponse = page.waitForResponse((r) => r.url().endsWith('/predict'));
+  await page.locator('#compare').click();
+  const trained = await secondResponse;
+  expect((await trained.json()).model).toBe('foodvision');
+  await expect(page.locator('#compare')).toBeHidden();
+});
