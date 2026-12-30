@@ -20,9 +20,9 @@ python -c "from scripts.release import smoke; smoke('https://foodvision-ai.verce
 curl -fsS https://foodvision-ai.vercel.app/ready
 ```
 
-The smoke test exercises /health, /ready, /api/foods and multipart /predict. Expect the CLIP model to be available, 34 records, a pizza match and 266 kcal per 100 g for that reference food. In the browser change the weight to 200 g and verify 532 kcal. Select another food, verify updated ingredients, and return to the analyzer. No load tests should target the hosted service.
+The smoke test exercises /health, /ready, /api/foods and multipart /predict. Expect both foodvision and clip to be available, 34 records, a pizza match and 266 kcal per 100 g for that reference food. In the browser change the weight to 200 g and verify 532 kcal. Select another food, verify updated ingredients, and return to the analyzer. No load tests should target the hosted service.
 
-**Rollback on Vercel.** If the alias serves a bad release, choose the recorded known-good production deployment under Deployments and use **Instant Rollback** when offered. Otherwise redeploy the reviewed last-good SHA and promote only after testing. Check that the alias points to the intended ID and repeat the smoke test. If this is the first healthy deployment, there may be no prior working Vercel target. Keep the separate existing Space available and use the verified Docker image or an approved earlier build during recovery. Never assume a failed deployment can be restored. Reconcile the source via a revert PR before another automatic production deploy.
+**Rollback on Vercel.** If the alias serves a bad release, choose the recorded known-good production deployment under Deployments and use **Instant Rollback** when offered. Otherwise redeploy the reviewed last-good SHA and promote only after testing. Check that the alias points to the intended ID and repeat the smoke test. For the trained-model release, the previous verified working Vercel deployment was `dpl_9Q1Jc4pHm2Qrh34fcaxqAH7o5uuv` at commit `447342efb0af0ea47e5d07f9f7e2cf33c46093f4`. Use the smoke check from that revision after rolling back. Keep the separate existing Space available and use the verified Docker image or an approved earlier build during recovery. Never assume a failed deployment can be restored. Reconcile the source via a revert PR before another automatic production deploy.
 
 ## Docker and the existing Hugging Face Space
 
@@ -53,7 +53,7 @@ The script waits for the new revision and exercises the live API. On a timeout o
 
 | Setting | Behavior |
 | --- | --- |
-| FOOD_MODEL | Defaults to clip. Local TensorFlow options are vgg16, resnet and custom_cnn. CLIP screening remains mandatory. |
+| FOOD_MODEL | Defaults to foodvision. Set clip for the original zero-shot classifier. Local TensorFlow options are vgg16, resnet and custom_cnn. CLIP screening remains mandatory. |
 | ENABLED_MODELS | Comma-separated optional models, without spaces. Fetch each weight first. |
 | RATE_PER_MINUTE | Defaults to 30 prediction attempts per source address per fixed minute per process. A keyed address digest is kept only in memory. |
 | TRUSTED_PROXY_HOPS | Defaults to 0. Set only for a verified chain of trusted proxies that overwrites incoming forwarding headers. Shared addresses can share a quota. |

@@ -1,4 +1,6 @@
-# FoodVision release evidence
+# Initial FoodVision release evidence
+
+This report describes the first CLIP release at 447342e. See [the next evaluation](recognition.md) for the trained model, current decision policy, all-class holdout and photo library.
 
 Reviewed 30 December 2026 against baseline [9e27087](https://github.com/karthik-vana/FoodVision-AI/tree/9e2708715721da17aa7ebb21fab6623f6f5b8024). Treat this as a limited recognition service for one dish at a time. The results below do not establish real-world accuracy across all classes.
 

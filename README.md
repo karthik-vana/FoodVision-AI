@@ -10,11 +10,22 @@ pinned: true
 
 # FoodVision AI
 
+[Open FoodVision](https://foodvision-ai.vercel.app)
+
 Photograph one dish, check the suggested food and enter the weight you ate. FoodVision recognizes 34 foods and calculates estimated energy, macronutrients and micronutrients. The food library works without a photo. Camera access requires HTTPS or localhost.
 
 The model can misidentify food, even at high confidence. It cannot infer portion weight, allergens, hidden ingredients or medical suitability. Check the dish and recipe assumptions before using a result.
 
 [Release evidence](docs/validation.md) · [Deployment and rollback](docs/operations.md) · [Class order](data/labels.json) · [Evaluation sources](docs/evaluation.json)
+
+## Choose a model or try the photo library
+
+Open **Food library → Try photos**, find a dish and tap any of its ten examples or drag it to the drop zone. The 340 examples are served locally with author and license links. Use the photo review screen to choose a model, then press **Analyze photo**. Change models after a scan to run the same image again. Each analysis sends only the image and model key. Choosing **Nutrition** still supports manual lookup.
+
+- **FoodVision** is the default. Its classifier learned from 512 additional photographs, using a frozen CLIP encoder and a class-balanced ridge regression model. On 68 separate photos covering all 34 dishes it ranked 49 correctly, compared with 36 for the original CLIP classifier.
+- **CLIP ViT-B/32** is the original zero-shot comparison model. It compares the image to text descriptions.
+
+Neither model recognizes every dish reliably. The app requires confirmation for weak or conflicting results and can decline unrelated photos. Consult [the model report](docs/recognition.md) before interpreting these scores.
 
 ## Run locally
 
@@ -37,7 +48,7 @@ Open [localhost on port 3000](http://127.0.0.1:3000/). Try a sample, drop a phot
 ## How it works
 
 1. The browser checks dimensions, lighting and detail, then previews a local object URL. Only analysis sends a photo. The server validates one still JPEG, PNG, WebP or BMP in memory, checks its actual format, applies EXIF orientation and enforces pixel and size limits.
-2. Flask loads and warms verified weights once per process. ONNX Runtime compares the image with frozen text embeddings for 34 dishes, 11 other food categories and 16 non-food categories. A weak or conflicting score prompts confirmation. Unrecognized images can be retried or corrected manually.
+2. Flask loads and warms verified weights once per process. ONNX Runtime compares the image with frozen text embeddings for 34 dishes, 11 other food categories and 16 non-food categories. The trained classifier reranks the supported dishes without overriding the non-food screen. A weak or conflicting score prompts confirmation. Unrecognized images can be retried or corrected manually.
 3. The API returns a decision and up to five model scores. Confidence is relative to this vocabulary. Nutrition and manual corrections run in the browser from the same [catalog](data/nutrition.json). The app saves only the theme preference on the device. The server neither stores uploaded files nor sends photos back in responses.
 4. Optional Redis holds signed, short-lived prediction summaries. With Redis disabled or unavailable, the service computes predictions locally. No external inference API or analytics service is required.
 
@@ -81,6 +92,6 @@ See [validation](docs/validation.md) for the independent model comparison, histo
 
 Created by [Karthik Vana](https://github.com/karthik-vana) for the Viharatech EdTech engineering initiative. All rights reserved for the original project. Third-party materials retain their own terms.
 
-- [OpenAI CLIP](https://github.com/openai/CLIP) and [Xenova ONNX conversion](https://huggingface.co/Xenova/clip-vit-base-patch32) under the MIT license. The model downloads separately.
+- [OpenAI CLIP](https://github.com/openai/CLIP) and [Xenova ONNX conversion](https://huggingface.co/Xenova/clip-vit-base-patch32) under the MIT license. The image encoder downloads separately. The trained classifier is in data/foodvision.npy.
 - USDA FoodData Central, SR Legacy, April 2018. Public-domain reference data. Recipe weights are project assumptions.
-- Local [DM Sans](static/fonts/OFL.txt), [Lora](static/fonts/OFL-Lora.txt) and [Lucide](static/LUCIDE-LICENSE.txt) assets. The hero and some sample illustrations were AI-generated. The evaluation uses separate photographs from Wikimedia Commons. Individual source and license links are in the evaluation manifest.
+- Local [DM Sans](static/fonts/OFL.txt), [Lora](static/fonts/OFL-Lora.txt) and [Lucide](static/LUCIDE-LICENSE.txt) assets. The hero and some sample illustrations were AI-generated. The evaluation uses separate photographs from Wikimedia Commons. The training and holdout manifests include credits. Gallery credits are linked inside each dish and recorded in its static/gallery folder. The original evaluation manifest links to the Commons source pages.
