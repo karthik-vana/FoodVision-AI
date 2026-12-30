@@ -1,129 +1,68 @@
-"""
-Model Loader Module
-Handles dynamic loading of TensorFlow/Keras deep learning models.
-"""
+"""Load trusted local weights once. Never deserialize a user-supplied model."""
 
 import os
-import logging
 
-logger = logging.getLogger(__name__)
+import numpy as np
+from PIL import Image
+
+from config import ARTIFACTS, FOODS, ROOT
+from scripts.fetch import verify
+from utils.image_preprocessor import preprocess
+
+PROMPTS_SHA = "cab79372c9793d4526fa32392426668c908c4f30f6123c3b84e07aa99ff82181"
+OTHER_START = len(FOODS)
+NONFOOD_START = OTHER_START + 11
 
 
-class ModelLoader:
-    """
-    Loads and caches deep learning models dynamically.
-    
-    Attributes:
-        model_paths (dict): Mapping of model names to file paths.
-        _loaded_models (dict): Cache of already-loaded model objects.
-    """
+def probabilities(values, size):
+    scores = np.asarray(values, dtype=np.float32)
+    if (
+        scores.shape != (size,)
+        or not np.isfinite(scores).all()
+        or scores.min() < 0
+        or not np.isclose(scores.sum(), 1, atol=1e-4)
+    ):
+        raise ValueError("Invalid probability vector")
+    return scores
 
-    def __init__(self, model_paths: dict):
-        """
-        Constructor — initializes model paths and internal cache.
-        
-        Args:
-            model_paths (dict): Dictionary mapping model keys to .h5 file paths.
-        
-        Raises:
-            ValueError: If model_paths is empty or not a dictionary.
-        """
-        if not isinstance(model_paths, dict) or not model_paths:
-            raise ValueError("model_paths must be a non-empty dictionary.")
-        self.model_paths = model_paths
-        self._loaded_models = {}
-        logger.info("ModelLoader initialized with %d model(s).", len(model_paths))
 
-    def load_model(self, model_key: str):
-        """
-        Load a model by its key. Uses cache if already loaded.
-        
-        Args:
-            model_key (str): Key identifying the model (e.g., 'custom_cnn').
-        
-        Returns:
-            tensorflow.keras.Model: The loaded Keras model.
-        
-        Raises:
-            ValueError: If the model_key is not recognized.
-            FileNotFoundError: If the model file does not exist.
-            RuntimeError: If model loading fails for any reason.
-        """
-        try:
-            if model_key not in self.model_paths:
-                raise ValueError(
-                    f"Invalid model selection: '{model_key}'. "
-                    f"Available models: {list(self.model_paths.keys())}"
-                )
+def load(key):
+    name, digest = ARTIFACTS[key]
+    path = ROOT / name
+    verify(path, digest)
+    if key == "clip":
+        import onnxruntime as ort
 
-            # Return cached model if already loaded
-            if model_key in self._loaded_models:
-                logger.info("Returning cached model: '%s'.", model_key)
-                return self._loaded_models[model_key]
+        ort.disable_telemetry_events()
+        options = ort.SessionOptions()
+        options.intra_op_num_threads = 2
+        options.inter_op_num_threads = 1
+        path_text = ROOT / "data/prompts.npy"
+        verify(path_text, PROMPTS_SHA)
+        vocabulary = np.load(path_text, allow_pickle=False)
+        session = ort.InferenceSession(str(path), options, providers=["CPUExecutionProvider"])
 
-            model_path = self.model_paths[model_key]
+        def predict(image):
+            (vector,) = session.run(["image_embeds"], {"pixel_values": preprocess(image, key)})
+            logits = vocabulary @ (vector[0] / np.linalg.norm(vector[0])) * 100
+            exp = np.exp(logits - logits.max())
+            return probabilities(exp / exp.sum(), 61)
+    else:
+        os.environ.setdefault("TF_ENABLE_ONEDNN_OPTS", "0")
+        os.environ.setdefault("TF_NUM_INTRAOP_THREADS", "2")
+        os.environ.setdefault("TF_NUM_INTEROP_THREADS", "1")
+        import tensorflow as tf
 
-            if not os.path.exists(model_path):
-                logger.info("Model file not found at %s. Attempting to download...", model_path)
-                gdrive_ids = {
-                    'custom_cnn': '1bvpRGlc5F1Xriceb4_xZD9xcO52xR9QS',
-                    'vgg16': '1dvLCg6R1F7NJOvAW_6rxOBLZhGGG7Q57',
-                    'resnet': '175WNbjCs_mZ7jImQaahRESRGaMigBl5r',
-                }
-                
-                if model_key in gdrive_ids:
-                    os.makedirs(os.path.dirname(model_path), exist_ok=True)
-                    try:
-                        import gdown
-                        gdown.download(id=gdrive_ids[model_key], output=model_path, quiet=False)
-                        
-                        if not os.path.exists(model_path):
-                            raise FileNotFoundError("gdown executed safely, but file was not created.")
-                    except Exception as dl_err:
-                        logger.error("Failed to download model '%s': %s", model_key, dl_err)
-                        raise FileNotFoundError(
-                            f"Model file not found and download failed: {model_path} ({str(dl_err)})"
-                        ) from dl_err
-                else:
-                    raise FileNotFoundError(f"Model file not found and no download URL known: {model_path}")
+        model = tf.keras.models.load_model(path, compile=False, safe_mode=True)
+        if model.input_shape != (None, 256, 256, 3) or model.output_shape != (None, len(FOODS)):
+            raise ValueError("Unexpected model signature")
 
-            # Lazy import to avoid startup overhead
-            from tensorflow.keras.models import load_model as keras_load_model
+        @tf.function(input_signature=[tf.TensorSpec((1, 256, 256, 3), tf.float32)])
+        def forward(x):
+            return model(x, training=False)
 
-            logger.info("Loading model '%s' from %s...", model_key, model_path)
-            model = keras_load_model(model_path, compile=False)
-            self._loaded_models[model_key] = model
-            logger.info("Model '%s' loaded successfully.", model_key)
-            return model
+        def predict(image):
+            return probabilities(forward(preprocess(image, key)).numpy()[0], len(FOODS))
 
-        except (ValueError, FileNotFoundError):
-            raise
-        except Exception as e:
-            logger.error("Failed to load model '%s': %s", model_key, str(e))
-            raise RuntimeError(f"Error loading model '{model_key}': {str(e)}") from e
-
-    def get_available_models(self) -> list:
-        """
-        Returns a list of available model keys.
-        
-        Returns:
-            list: List of model key strings.
-        """
-        return list(self.model_paths.keys())
-
-    def is_model_loaded(self, model_key: str) -> bool:
-        """
-        Check if a model is already loaded in cache.
-        
-        Args:
-            model_key (str): The model key to check.
-        
-        Returns:
-            bool: True if model is cached, False otherwise.
-        """
-        return model_key in self._loaded_models
-
-    def clear_cache(self):
-        """Clear all cached models to free memory."""
-        self._loaded_models.clear()
-        logger.info("Model cache cleared.")
+    predict(Image.new("RGB", (256, 256)))
+    return predict

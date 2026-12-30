@@ -1,0 +1,658 @@
+[
+  {
+    "label": "apple_pie",
+    "captured": "2026-11-26",
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Apple_pie_with_Thanksgiving_turkey_crust_motif.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Apple_pie_with_Thanksgiving_turkey_crust_motif.jpg/500px-Apple_pie_with_Thanksgiving_turkey_crust_motif.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "a80d74a8c603a6eedb677d8a57b75d33557b0bc799f9dc5891560586c6c6a0ba"
+  },
+  {
+    "label": "apple_pie",
+    "captured": "2026-08-25",
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Apple_pie_with_ice_cream.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Apple_pie_with_ice_cream.jpg/500px-Apple_pie_with_ice_cream.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "a65afbec2e415d0275845df75ab443d53d470726b96ae70a5746ed79de2ac9f9"
+  },
+  {
+    "label": "apple_pie",
+    "captured": "2026-08-09",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:20260809_Apple_pies_in_Padaria_Jim_Sai.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/20260809_Apple_pies_in_Padaria_Jim_Sai.jpg/500px-20260809_Apple_pies_in_Padaria_Jim_Sai.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "f3cf01c72721757cd43392c6fe66a54ee1fc0ad66a376fb753aa795140fe1de9"
+  },
+  {
+    "label": "apple_pie",
+    "captured": "2026-03-14",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2026-03-14_10_22_08_An_apple_pie_on_Pi_Day_2026_in_Westampton_Township,_Burlington_County,_New_Jersey.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/2026-03-14_10_22_08_An_apple_pie_on_Pi_Day_2026_in_Westampton_Township%2C_Burlington_County%2C_New_Jersey.jpg/500px-2026-03-14_10_22_08_An_apple_pie_on_Pi_Day_2026_in_Westampton_Township%2C_Burlington_County%2C_New_Jersey.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "698bef8a5576689b94e1d16db8cd17cd13bfc1d219a034a01f2293a3b84c786b"
+  },
+  {
+    "label": "baked_potato",
+    "captured": "2026-08-25",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Baked_potato_with_baked_beans_and_cheese_-_The_Verandah_2026-08-25.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Baked_potato_with_baked_beans_and_cheese_-_The_Verandah_2026-08-25.jpg/500px-Baked_potato_with_baked_beans_and_cheese_-_The_Verandah_2026-08-25.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "bef5bd63d8d474d268b2d56e80fcf8ab459223d773c46315f0c855179a4ed9cc"
+  },
+  {
+    "label": "baked_potato",
+    "captured": "2026-06-12",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Baked_Beans_%26_Mature_Cheddar_Jacket_-_Jonny%27s_2026-06-12.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Baked_Beans_%26_Mature_Cheddar_Jacket_-_Jonny%27s_2026-06-12.jpg/500px-Baked_Beans_%26_Mature_Cheddar_Jacket_-_Jonny%27s_2026-06-12.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "bd502b187ed113f03aadf64337887d636ff7e6dfb864bf250d0ccf62e40672cb"
+  },
+  {
+    "label": "baked_potato",
+    "captured": "2026-05-04",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Baked_potato_with_coronation_chicken_-_Audit_Room_Caf%C3%A9,_Petworth_House_2026-05-04.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Baked_potato_with_coronation_chicken_-_Audit_Room_Caf%C3%A9%2C_Petworth_House_2026-05-04.jpg/500px-Baked_potato_with_coronation_chicken_-_Audit_Room_Caf%C3%A9%2C_Petworth_House_2026-05-04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "814c8736a15d07a97c9910d173bd75338fd0fa85e39df15e4cdfde270dfbb03f"
+  },
+  {
+    "label": "baked_potato",
+    "captured": "2026-05-02",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Jacket_potato_with_meatballs_tomato_sauce_and_cheese_and_butter_-_Potatoast_2026-05-02.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Jacket_potato_with_meatballs_tomato_sauce_and_cheese_and_butter_-_Potatoast_2026-05-02.jpg/500px-Jacket_potato_with_meatballs_tomato_sauce_and_cheese_and_butter_-_Potatoast_2026-05-02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "f8b80c7d2818545e95fc5148d54c5b5f243a26e16776e184bf2f616aa8810111"
+  },
+  {
+    "label": "cheesecake",
+    "captured": "2026-12-24",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Baileys_cheesecake.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Baileys_cheesecake.jpg/500px-Baileys_cheesecake.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "862dbccb7de76c42312c1ba930b51795c286583f16fb2b63acb331313a25e550"
+  },
+  {
+    "label": "cheesecake",
+    "captured": "2026-03-10",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Yummy_and_Tasty_Cheese_Cake_in_Dibrugarh,_Assam,India.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Yummy_and_Tasty_Cheese_Cake_in_Dibrugarh%2C_Assam%2CIndia.jpg/500px-Yummy_and_Tasty_Cheese_Cake_in_Dibrugarh%2C_Assam%2CIndia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "7d016b0fc8a319e5ec3c8bdbbab4930d06d437546f0036557c1f803b57ffa4dd"
+  },
+  {
+    "label": "cheesecake",
+    "captured": "2026-06-26",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cheesecake_Homemade.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Cheesecake_Homemade.jpg/500px-Cheesecake_Homemade.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "c82484b394a844ca1048b566eaa191244fce1898108b95dcfe7afaa378ac7b27"
+  },
+  {
+    "label": "cheesecake",
+    "captured": "2026-10-03",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Past%C3%ADs_de_formatge_-_Oga%C3%B1o_(61812).jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Past%C3%ADs_de_formatge_-_Oga%C3%B1o_%2861812%29.jpg/500px-Past%C3%ADs_de_formatge_-_Oga%C3%B1o_%2861812%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "9d079fc993526cf945e1154e0031b7f83a1450a71ff47a49f13bb022980d65d5"
+  },
+  {
+    "label": "chole_bhature",
+    "captured": "2026-11-06",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bhatura_with_Chickpea_Curry.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Bhatura_with_Chickpea_Curry.jpg/500px-Bhatura_with_Chickpea_Curry.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "98ea870820b5acdc8ce620e3239e68fb6115536a2de2d5e141a16af52f1e88a9"
+  },
+  {
+    "label": "dal_makhani",
+    "captured": "2026-12-13",
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Dal_makhani_December_13_2026_Makati_Shangri-La,_Manila_Hotel_foods_06.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Dal_makhani_December_13_2026_Makati_Shangri-La%2C_Manila_Hotel_foods_06.jpg/500px-Dal_makhani_December_13_2026_Makati_Shangri-La%2C_Manila_Hotel_foods_06.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "48a27bd6da6da9ac7b8142d891baeb457b636e67fc7d0f006f22d3b8795cdd73"
+  },
+  {
+    "label": "dhokla",
+    "captured": "2026-03-14",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:%E0%A4%97%E0%A5%81%E0%A4%A1%E0%A4%BC_%E0%A4%94%E0%A4%B0_%E0%A4%97%E0%A5%87%E0%A4%B9%E0%A5%82%E0%A4%82_%E0%A4%95%E0%A5%87_%E0%A4%86%E0%A4%9F%E0%A5%87_%E0%A4%B8%E0%A5%87_%E0%A4%AC%E0%A4%A8%E0%A4%BE_%E0%A4%B9%E0%A5%81%E0%A4%86_%E0%A4%A2%E0%A5%8B%E0%A4%95%E0%A4%B2%E0%A4%BE.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/%E0%A4%97%E0%A5%81%E0%A4%A1%E0%A4%BC_%E0%A4%94%E0%A4%B0_%E0%A4%97%E0%A5%87%E0%A4%B9%E0%A5%82%E0%A4%82_%E0%A4%95%E0%A5%87_%E0%A4%86%E0%A4%9F%E0%A5%87_%E0%A4%B8%E0%A5%87_%E0%A4%AC%E0%A4%A8%E0%A4%BE_%E0%A4%B9%E0%A5%81%E0%A4%86_%E0%A4%A2%E0%A5%8B%E0%A4%95%E0%A4%B2%E0%A4%BE.jpg/500px-%E0%A4%97%E0%A5%81%E0%A4%A1%E0%A4%BC_%E0%A4%94%E0%A4%B0_%E0%A4%97%E0%A5%87%E0%A4%B9%E0%A5%82%E0%A4%82_%E0%A4%95%E0%A5%87_%E0%A4%86%E0%A4%9F%E0%A5%87_%E0%A4%B8%E0%A5%87_%E0%A4%AC%E0%A4%A8%E0%A4%BE_%E0%A4%B9%E0%A5%81%E0%A4%86_%E0%A4%A2%E0%A5%8B%E0%A4%95%E0%A4%B2%E0%A4%BE.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "45b5bd7c20d2d81e8253b7c54c18b8dfafca7ba2b07433fc13662542131407cc"
+  },
+  {
+    "label": "donut",
+    "captured": "2026-11-20",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Donuts_in_Norway_2.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Donuts_in_Norway_2.jpg/500px-Donuts_in_Norway_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "e8651d40d223401fb08f4924c627a532b1cdbb07c57d281fd11d8539f15b62c5"
+  },
+  {
+    "label": "donut",
+    "captured": "2026-06-10",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Doughnut_and_coffee_at_restaurant_Foija.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Doughnut_and_coffee_at_restaurant_Foija.jpg/500px-Doughnut_and_coffee_at_restaurant_Foija.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "f16a5215f85f111950b671c59b239a9cae126149c6e418552ee561cf2d9f65a0"
+  },
+  {
+    "label": "fries",
+    "captured": "2026-11-27",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Loaded_Crunch_Combo.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Loaded_Crunch_Combo.jpg/500px-Loaded_Crunch_Combo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "2031b3e38b5e425bc533f4d9341204f70d1e727db2b2b4416a775bff27055784"
+  },
+  {
+    "label": "crispy_chicken",
+    "captured": "2026-12-12",
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Davids_Tea_House_December_12_2026_chicken_01.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Davids_Tea_House_December_12_2026_chicken_01.jpg/500px-Davids_Tea_House_December_12_2026_chicken_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "a804954872c3f32ee41b3f9ac5a5a3033f6ced5f2164a156f909209031898a5b"
+  },
+  {
+    "label": "fried_rice",
+    "captured": "2026-10-04",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Seac_Pai_Van_San_Miu_Supermarket_Cooked_Food_Centre_fried_rice_04-10-2026.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Seac_Pai_Van_San_Miu_Supermarket_Cooked_Food_Centre_fried_rice_04-10-2026.jpg/500px-Seac_Pai_Van_San_Miu_Supermarket_Cooked_Food_Centre_fried_rice_04-10-2026.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "98325db28699e0996742d02c8462fb8654175a25b8e9f6060d59c1f99cef646f"
+  },
+  {
+    "label": "fried_rice",
+    "captured": "2026-07-06",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bhute_ko_bhat.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Bhute_ko_bhat.jpg/500px-Bhute_ko_bhat.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "9ca22a936423fe4d7695aa89f5cfced0cca12d2f828b7c2f25d1248666f90005"
+  },
+  {
+    "label": "fried_rice",
+    "captured": "2026-07-01",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Fried_rice_(36102).jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Fried_rice_%2836102%29.jpg/500px-Fried_rice_%2836102%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "ff27882a8aad83f32fae133dfa6f7b48b33e42c9443dd03e46462a9c1a54ca34"
+  },
+  {
+    "label": "burger",
+    "captured": "2026-08-14",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Hamburguesas_argentinas_en_pan_mign%C3%B3n.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Hamburguesas_argentinas_en_pan_mign%C3%B3n.jpg/500px-Hamburguesas_argentinas_en_pan_mign%C3%B3n.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "466acc73c92296b8b4f40a045c5de6684fd26fcd7148bca906145b3981bfd033"
+  },
+  {
+    "label": "burger",
+    "captured": "2026-04-10",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:McDonald%27s_Big_Mac_hamburger.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/McDonald%27s_Big_Mac_hamburger.jpg/500px-McDonald%27s_Big_Mac_hamburger.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "5f5deecec383000f96a90f9ea2620e266d8a8069e057bb78b901caaf00b5cee1"
+  },
+  {
+    "label": "burger",
+    "captured": "2026-08-20",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Three_Argentine_Hamburgers_Served_with_Lettuce_and_Tomato.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Three_Argentine_Hamburgers_Served_with_Lettuce_and_Tomato.jpg/500px-Three_Argentine_Hamburgers_Served_with_Lettuce_and_Tomato.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "4a291a4e0058780be354550a43acc24a6ac21ff21e4cdcdc43f08e246b20feaa"
+  },
+  {
+    "label": "hot_dog",
+    "captured": "2026-05-31",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Hot_dog_with_ketchup,_mustard,_onions,_relish,_and_cheese.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Hot_dog_with_ketchup%2C_mustard%2C_onions%2C_relish%2C_and_cheese.jpg/500px-Hot_dog_with_ketchup%2C_mustard%2C_onions%2C_relish%2C_and_cheese.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "10e239219bdb58d2c709afaa713ac3feada72d7d9a4cf17bb3e6c5bd62594fec"
+  },
+  {
+    "label": "hot_dog",
+    "captured": "2026-11-24",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Hot_dog_od_mesa_antilope_kudu.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Hot_dog_od_mesa_antilope_kudu.jpg/500px-Hot_dog_od_mesa_antilope_kudu.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "9d3ec45fab723c0ddcb834ca1540026dd4378b6313d8752a2286d737cb80e60c"
+  },
+  {
+    "label": "ice_cream",
+    "captured": "2026-05-16",
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bingxue.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Bingxue.jpg/500px-Bingxue.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "136f8b2247aa63d6dddfaa9febc627c05eaa1f55f55329d04acc05acab7164b8"
+  },
+  {
+    "label": "ice_cream",
+    "captured": "2026-06-28",
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Fruity_Ice_Cream.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Fruity_Ice_Cream.jpg/500px-Fruity_Ice_Cream.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "3b3ae8bbfc1da9f07c2239d3f71f17c33b4ba0fdc115bac8833c620cd065a651"
+  },
+  {
+    "label": "ice_cream",
+    "captured": "2026-06-10",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Lovely_Ice_Cream_in_Dibrugarh,Assam,India.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Lovely_Ice_Cream_in_Dibrugarh%2CAssam%2CIndia.jpg/500px-Lovely_Ice_Cream_in_Dibrugarh%2CAssam%2CIndia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "b1385e25e32ed465c373b1c2ece7eb761c528cddb47be32b62660ccffd64e682"
+  },
+  {
+    "label": "ice_cream",
+    "captured": "2026-09-18",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Ice_cream_%F0%9F%8D%A8.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Ice_cream_%F0%9F%8D%A8.jpg/500px-Ice_cream_%F0%9F%8D%A8.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "b1c10569a1fe0b22c60d9012172accb52f9bf997d5b41267405d3baa3a4329a9"
+  },
+  {
+    "label": "ice_cream",
+    "captured": "2026-06-23",
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Friends_Enjoying_Ice_Cream_Together.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Friends_Enjoying_Ice_Cream_Together.jpg/500px-Friends_Enjoying_Ice_Cream_Together.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "638da6e1a2a812428a0596ae64282a50479798105055a282b30fc916b9b0d8e7"
+  },
+  {
+    "label": "idli",
+    "captured": "2026-11-15",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:SotM_2026_iNaturalist_Kottayam_Meetup_IMG20261115090407.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/SotM_2026_iNaturalist_Kottayam_Meetup_IMG20261115090407.jpg/500px-SotM_2026_iNaturalist_Kottayam_Meetup_IMG20261115090407.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "9f094bd7bee85551751724b1bcfa1499d4130743d0b7552d88da97ee190acae8"
+  },
+  {
+    "label": "idli",
+    "captured": "2026-06-29",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Wayside_Food-4.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Wayside_Food-4.jpg/500px-Wayside_Food-4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "1e0da90abd97e5b978a04da51e08332f202806e6c4d326769d97a13f2ed98cd0"
+  },
+  {
+    "label": "masala_dosa",
+    "captured": "2026-11-01",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pudina_Masala_Dosa_with_Sambhar_and_Chutneys_01.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Pudina_Masala_Dosa_with_Sambhar_and_Chutneys_01.jpg/500px-Pudina_Masala_Dosa_with_Sambhar_and_Chutneys_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "072a18818a879e472405d42bf45a74ea60c5509b3ca62e801bb6569053132bd4"
+  },
+  {
+    "label": "masala_dosa",
+    "captured": "2026-10-07",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:MTR,_Saint_Mark%27s_Road,_Bengaluru_(2026)_02.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/MTR%2C_Saint_Mark%27s_Road%2C_Bengaluru_%282026%29_02.jpg/500px-MTR%2C_Saint_Mark%27s_Road%2C_Bengaluru_%282026%29_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "490ddf46719225d0285309127c46f1a9e7c937fb5e5d965a0a396c3aff2693da"
+  },
+  {
+    "label": "masala_dosa",
+    "captured": "2026-05-14",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Masale_dose_with_potato_stuffing_coconut_chatni.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Masale_dose_with_potato_stuffing_coconut_chatni.jpg/500px-Masale_dose_with_potato_stuffing_coconut_chatni.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "21b873ff86b99f7b661f719662a414bf47924e8013b18dc4d96931182a1fc78b"
+  },
+  {
+    "label": "chai",
+    "captured": "2026-07-12",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cacao_Chai_-_R%C3%98ST,_Winchester_2026-07-12.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Cacao_Chai_-_R%C3%98ST%2C_Winchester_2026-07-12.jpg/500px-Cacao_Chai_-_R%C3%98ST%2C_Winchester_2026-07-12.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "dc156576f4ec5592e020d543d975d49e48ebdcf9b2104ff215347e0d0d275149"
+  },
+  {
+    "label": "chai",
+    "captured": "2026-05-20",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Chai_Latte_-_The_Flour_Pot_Bakery_2026-05-20.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Chai_Latte_-_The_Flour_Pot_Bakery_2026-05-20.jpg/500px-Chai_Latte_-_The_Flour_Pot_Bakery_2026-05-20.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "adf7a81acfac197e1840c3856963fd31d3c810807b011b0f5c7e35f4bf43a5b4"
+  },
+  {
+    "label": "momos",
+    "captured": "2026-11-09",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Steamed_momos_in_Jorhat,_Assam.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Steamed_momos_in_Jorhat%2C_Assam.jpg/500px-Steamed_momos_in_Jorhat%2C_Assam.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "7b1f1ef2ed4a72361dc1e4d5eee2477c2141e55217aa0eecd8a569688d77a54d"
+  },
+  {
+    "label": "momos",
+    "captured": "2026-09-22",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Momos_recipe.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Momos_recipe.jpg/500px-Momos_recipe.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "899b25d54d3f3c7e5c763c1acd3ff825b94d28414c601fcf99c1571f9c4c9d04"
+  },
+  {
+    "label": "momos",
+    "captured": "2026-04-27",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Nepali_Veg_Momo_-_Worthing_Indian_Cafe_%26_Bar_2026-04-27.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Nepali_Veg_Momo_-_Worthing_Indian_Cafe_%26_Bar_2026-04-27.jpg/500px-Nepali_Veg_Momo_-_Worthing_Indian_Cafe_%26_Bar_2026-04-27.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "a7a800ca289861233c75fb77abdfb554b52ec922a2878eb415296e94a9262e61"
+  },
+  {
+    "label": "omelette",
+    "captured": "2026-09-24",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Omelette_spicy.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Omelette_spicy.jpg/500px-Omelette_spicy.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "94e5b20a2ac9ecdc414201c68ec26ba371f1303e20cea32d916ceaa33b72dd8b"
+  },
+  {
+    "label": "omelette",
+    "captured": "2026-07-19",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Omelette_casero_con_queso_derretido_y_piment%C3%B3n.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Omelette_casero_con_queso_derretido_y_piment%C3%B3n.jpg/500px-Omelette_casero_con_queso_derretido_y_piment%C3%B3n.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "ff245749a6069335f76475f7b44fa2fd90eee8a53317975af3d480b01d8b77d4"
+  },
+  {
+    "label": "omelette",
+    "captured": "2026-07-01",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Omelette_casera_cocinada_en_sart%C3%A9n_de_tefl%C3%B3n.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Omelette_casera_cocinada_en_sart%C3%A9n_de_tefl%C3%B3n.jpg/500px-Omelette_casera_cocinada_en_sart%C3%A9n_de_tefl%C3%B3n.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "ea2a63c4e0666eca889306b55b4a1f321c31c028474e58ce1b2715519a5b0274"
+  },
+  {
+    "label": "omelette",
+    "captured": "2026-05-22",
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cheese_Omelette_in_Hiroshima_01.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Cheese_Omelette_in_Hiroshima_01.jpg/500px-Cheese_Omelette_in_Hiroshima_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "cd21777bae48208b1c5a215546ef16080ead7d3057c7b4e93f259139d733ca76"
+  },
+  {
+    "label": "pakode",
+    "captured": "2026-11-26",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bread_pakora_02.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Bread_pakora_02.jpg/500px-Bread_pakora_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "ae1cffd68e9c174ff9f8f0168d54ccf10a5775d907e80631f85424b391da9dd3"
+  },
+  {
+    "label": "pakode",
+    "captured": "2026-09-17",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Gourd_bada.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Gourd_bada.jpg/500px-Gourd_bada.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "b3fe7334de4412f8122a0472545d2c4197fa92ae411b7869e2434d02f2663dbb"
+  },
+  {
+    "label": "paani_puri",
+    "captured": "2026-09-05",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Panipuri_at_2026_BIFC_20260905154537.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Panipuri_at_2026_BIFC_20260905154537.jpg/500px-Panipuri_at_2026_BIFC_20260905154537.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "115f34a1d5a83fa3ba3ade4c8e1b54fa19cb38894fed1a8225da422cc711ffea"
+  },
+  {
+    "label": "paani_puri",
+    "captured": "2026-08-04",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Panipuri_-_2.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Panipuri_-_2.jpg/500px-Panipuri_-_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "18f56f0296b4bf5a680db7de726bf59a6af7ab9ef966262e0177d4bf712a68e4"
+  },
+  {
+    "label": "pav_bhaji",
+    "captured": "2026-10-14",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pav_Bhaji_from_Bangalore.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Pav_Bhaji_from_Bangalore.jpg/500px-Pav_Bhaji_from_Bangalore.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "e34f3b5cf4503a23b981a213e7ce0416de910e68e3c321ffd961099e885604af"
+  },
+  {
+    "label": "pizza",
+    "captured": "2026-12-05",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Everything_Pizza_With_BBQ_Sauce.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Everything_Pizza_With_BBQ_Sauce.jpg/500px-Everything_Pizza_With_BBQ_Sauce.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "2b34b8b1a4643e0fae71c3ec6c9bf0c33fb2836e5a919af5916e14a22e4981dc"
+  },
+  {
+    "label": "pizza",
+    "captured": "2026-09-25",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Gocopizza.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Gocopizza.jpg/500px-Gocopizza.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "587a8f12b0cfa3582ab7c38812a683a192f1593ca63c0c94cbc919a5a32b0d9f"
+  },
+  {
+    "label": "pizza",
+    "captured": "2026-12-13",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cheesepizza.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Cheesepizza.jpg/500px-Cheesepizza.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "539bd310034ad43707d65cfaeef66a989b32f738954b9096139695185ea62201"
+  },
+  {
+    "label": "pizza",
+    "captured": "2026-12-07",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cheese_pizza_topped_with_tomato_ketchup_in_box,_India,_May_2025.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Cheese_pizza_topped_with_tomato_ketchup_in_box%2C_India%2C_May_2025.jpg/500px-Cheese_pizza_topped_with_tomato_ketchup_in_box%2C_India%2C_May_2025.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "fa99616bd0e7f41c38b46507554e4439293a9e6236875d2c801f987c497a0e1e"
+  },
+  {
+    "label": "pizza",
+    "captured": "2026-10-26",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cheese_and_onion_pizza_in_cardboard_box,_India,_May_2026.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Cheese_and_onion_pizza_in_cardboard_box%2C_India%2C_May_2026.jpg/500px-Cheese_and_onion_pizza_in_cardboard_box%2C_India%2C_May_2026.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "eb7f67c872f5465fab9646c5da334609c04c5c7ef48206e81f24455159b7714d"
+  },
+  {
+    "label": "samosa",
+    "captured": "2026-05-14",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Samosa_with_onion_slice_and_pudeena_chatni.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Samosa_with_onion_slice_and_pudeena_chatni.jpg/500px-Samosa_with_onion_slice_and_pudeena_chatni.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "5be636faad0e74ae4d6d5c8ac1f8f42e46da87a46c30d0199c363d7b3dbc0bec"
+  },
+  {
+    "label": "sandwich",
+    "captured": "2026-11-14",
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Steak_in_a_sack.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Steak_in_a_sack.jpg/500px-Steak_in_a_sack.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "2414420ab1332ab453fdba97300f30422fb5e8bcc6d84a53965bce2e4db48dd4"
+  },
+  {
+    "label": "sandwich",
+    "captured": "2026-10-02",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Sandwich_%26_an_Iced_Tea.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Sandwich_%26_an_Iced_Tea.jpg/500px-Sandwich_%26_an_Iced_Tea.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "5984660e46e4f73a6f20a35eda4668c2946474cd6066893347e8646ade438aaa"
+  },
+  {
+    "label": "sandwich",
+    "captured": "2026-06-24",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Louisa_Box_Sandwich_2026-06-24.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Louisa_Box_Sandwich_2026-06-24.jpg/500px-Louisa_Box_Sandwich_2026-06-24.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "715fc9dc6ba1b40db19306c74b8b167bd28574ace35f2e20fadee143b53a2c6e"
+  },
+  {
+    "label": "sushi",
+    "captured": "2026-03-06",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Long_sushi_roll.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Long_sushi_roll.jpg/500px-Long_sushi_roll.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "958438a1f1aa362a0a9c69a1c75f483b804e030a4d05b373aa0e08c7f0cbd322"
+  },
+  {
+    "label": "taco",
+    "captured": "2026-12-09",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Tacos_de_carne_vacuna_argentina_con_cebolla_picada_y_jalape%C3%B1os_en_rodajas.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Tacos_de_carne_vacuna_argentina_con_cebolla_picada_y_jalape%C3%B1os_en_rodajas.jpg/500px-Tacos_de_carne_vacuna_argentina_con_cebolla_picada_y_jalape%C3%B1os_en_rodajas.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "d3e0bd84964be663a9cd6fb7090eaad884adbcbac5df81ebb1c68b0a4aff5d62"
+  },
+  {
+    "label": "taco",
+    "captured": "2026-04-01",
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Tacos_runos.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Tacos_runos.jpg/500px-Tacos_runos.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "2cb4da69c6d7bb95273e84cfd897d29b31a985de1512519a9b4bcd0c615f7377"
+  },
+  {
+    "label": "taco",
+    "captured": "2026-05-09",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Portland,_Oregon,_US_-_May_2026_-_13_(cropped).jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Portland%2C_Oregon%2C_US_-_May_2026_-_13_%28cropped%29.jpg/500px-Portland%2C_Oregon%2C_US_-_May_2026_-_13_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "cc45ee15043878c8c79c01e545c6913fbe77a6f6b77f0ac0ca164cd0e3fdf90c"
+  },
+  {
+    "label": "nonfood",
+    "captured": "2026-08-10",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:LAPIERRE_MY26_OVERVOLT-AM-CF-10.8_Mullet_A_90_LOTUA_1.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/LAPIERRE_MY26_OVERVOLT-AM-CF-10.8_Mullet_A_90_LOTUA_1.jpg/500px-LAPIERRE_MY26_OVERVOLT-AM-CF-10.8_Mullet_A_90_LOTUA_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "f1d2d6d2cafec528aae6c5d00f4928975d3eeb25accf42186277179b9edc0917"
+  },
+  {
+    "label": "nonfood",
+    "captured": "2026-04-25",
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2009_(09)_Dodge_Avenger_SXT_Diesel.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/2009_%2809%29_Dodge_Avenger_SXT_Diesel.jpg/500px-2009_%2809%29_Dodge_Avenger_SXT_Diesel.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "dcb7ca759acf137b68547e66eb13843baf7a280118532d13888c0d5f8762ee5c"
+  },
+  {
+    "label": "nonfood",
+    "captured": "2026-04-19",
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:1998_(S)_Peugeot_306_XSI.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/1998_%28S%29_Peugeot_306_XSI.jpg/500px-1998_%28S%29_Peugeot_306_XSI.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "749c8a592f0066608224f854b04692ea25ba5345859f5b2b0eca3b099bca1202"
+  },
+  {
+    "label": "nonfood",
+    "captured": "2026-12-23",
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2025_Kia_Xceed_on_Cyprus.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/2025_Kia_Xceed_on_Cyprus.jpg/500px-2025_Kia_Xceed_on_Cyprus.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "6099a5d68d9131732a40569050461986fe3c6e30db6efbd8e7e213808cba9ac9"
+  },
+  {
+    "label": "nonfood",
+    "captured": "2026-12-06",
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:M1_motorway_edgwarebury_lane.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/M1_motorway_edgwarebury_lane.jpg/500px-M1_motorway_edgwarebury_lane.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "3e978932f880b786e0c034326fbb63780703bfb772a7645f120af97ca925df31"
+  },
+  {
+    "label": "nonfood",
+    "captured": "2026-11-16",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:White_2012_Chrysler_200.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/White_2012_Chrysler_200.jpg/500px-White_2012_Chrysler_200.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "37a5947fe78fe37256fea7be294a907c2f64ac4043a0326117bcc7b59e4a9dbd"
+  },
+  {
+    "label": "nonfood",
+    "captured": "2026-12-26",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:A_Doll_and_a_cat_cuddling_together_on_a_bed.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/A_Doll_and_a_cat_cuddling_together_on_a_bed.jpg/500px-A_Doll_and_a_cat_cuddling_together_on_a_bed.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "773fcb9ee352710815af579019f7a8d3125b52475146645f806e21a73e0d1028"
+  },
+  {
+    "label": "nonfood",
+    "captured": "2026-05-02",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Ocean_eyes.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Ocean_eyes.jpg/500px-Ocean_eyes.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "5e1fe5c8aef04223a5f68688d5558d377f776fef02916bb7d2e1c37facf97faf"
+  },
+  {
+    "label": "nonfood",
+    "captured": "2026-03-04",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Meowww_!!.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Meowww_%21%21.jpg/500px-Meowww_%21%21.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "5b02b4b257240bfdbb1347f5514b2b5a9d2e12a45c5fc739626390c5b1712137"
+  },
+  {
+    "label": "nonfood",
+    "captured": "2026-12-20",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cats_on_Fishmarkt_neue_Medina_Dec._2026.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Cats_on_Fishmarkt_neue_Medina_Dec._2026.jpg/500px-Cats_on_Fishmarkt_neue_Medina_Dec._2026.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "175c0aaca9182db9983e2105148becfbb7e82fff81bcf873dfb70f6623d7e843"
+  },
+  {
+    "label": "nonfood",
+    "captured": "2026-12-18",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Chuck-1cat.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Chuck-1cat.jpg/500px-Chuck-1cat.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "5d8d885a2e546964b15cfe12b43bc28ef5973a9158b95529f95bdf28890cfdda"
+  },
+  {
+    "label": "nonfood",
+    "captured": "2026-12-20",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Ingefara.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Ingefara.jpg/500px-Ingefara.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "6cdea728738c670b198e716d90c10312fd2d92975bdaf7bac71736de0131c56a"
+  },
+  {
+    "label": "nonfood",
+    "captured": "2026-10-23",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Kucing_FIB_UNS.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Kucing_FIB_UNS.jpg/500px-Kucing_FIB_UNS.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "c8f1938452b93b9d2bbff1b9310e9f046726b2dd15a85bb2ddd00d669016745d"
+  },
+  {
+    "label": "nonfood",
+    "captured": "2026-08-15",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Asus_X50N.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Asus_X50N.jpg/500px-Asus_X50N.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "952060738becd8c2eb1e6dfc524b2f9f82bf8f0573f40774c8991e53898f2d97"
+  },
+  {
+    "label": "nonfood",
+    "captured": "2026-11-16",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Asus_X50N_compared_to_a_Asus_cx1400Cn_chromebook.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Asus_X50N_compared_to_a_Asus_cx1400Cn_chromebook.jpg/500px-Asus_X50N_compared_to_a_Asus_cx1400Cn_chromebook.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "a862e8e57fa3650b54cac254141d29fa6136793fe9896e263d54b3ce329d146a"
+  },
+  {
+    "label": "nonfood",
+    "captured": "2026-11-28",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Asus_X50N_Specs.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Asus_X50N_Specs.jpg/500px-Asus_X50N_Specs.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "fe4cc38cbbd6dba9f96466ea2bb5758c83a1a07ac58b30b09075c8877c8a7260"
+  },
+  {
+    "label": "nonfood",
+    "captured": "2026-12-28",
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Chediya_tree_7.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Chediya_tree_7.jpg/500px-Chediya_tree_7.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "bf399eec5f275f18416388247d49e949e6b4bd74867adad8717957fbcd90dbb4"
+  },
+  {
+    "label": "nonfood",
+    "captured": "2026-12-26",
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Mongo_tree_in_bloom.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Mongo_tree_in_bloom.jpg/500px-Mongo_tree_in_bloom.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sha256": "bfbe3fdf5d4dbe0c124396abb6daaa2974e2bdb7177400b820eb968c8614e7f9"
+  }
+]
