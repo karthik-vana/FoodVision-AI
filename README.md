@@ -22,14 +22,15 @@ The model can misidentify food, even at high confidence. It cannot infer portion
 
 Open **Food library → Try photos**, find a dish and tap any of its ten examples or drag it to the drop zone. The 340 examples are served locally with author and license links. Use the photo review screen to choose a model, then press **Analyze photo**. Change models after a scan to run the same image again. Each analysis sends only the image and model key. Choosing **Nutrition** still supports manual lookup.
 
-- **FoodVision** is the default. Its classifier learned from 512 additional photographs, using a frozen CLIP encoder and a class-balanced ridge regression model. On 68 separate photos covering all 34 dishes it ranked 49 correctly, compared with 36 for the original CLIP classifier.
-- **CLIP ViT-B/32** is the original zero-shot comparison model. It compares the image to text descriptions.
+- **FoodVision Plus** is the default. It combines a CLIP center crop and the full photo from SigLIP 2. It ranked 51 of 68 held-out photos correctly, compared with 49 for the earlier FoodVision classifier.
+- **FoodVision** runs the earlier CLIP classifier, trained on 512 photos. **CLIP ViT-B/32** uses the original text descriptions alone.
+- **Original networks** includes VGG16, ResNet50 and Custom CNN. The menu also lists retrained classifiers that improved first-choice accuracy on both evaluation sets. The older networks are included for comparison. They are less reliable on new photos.
 
-Neither model recognizes every dish reliably. The app requires confirmation for weak or conflicting results and can decline unrelated photos. Consult [the model report](docs/recognition.md) before interpreting these scores.
+The highest-scoring supported dish opens immediately with its nutrition estimate, even on a weak match. **Other predictions** and **Change food** remain available. Screening can still decline unrelated photos. The percentage is a model score for the photo. It cannot guarantee the result. See [About](https://foodvision-ai.vercel.app/about) for the development story and [the model report](docs/recognition.md) for measurements and limitations.
 
 ## Run locally
 
-Use Python 3.12 on Linux. The default inference path needs a CPU, roughly 90 MiB of local model storage and no API key. The first setup fetches a public, revision-pinned ONNX artifact. A checksum failure stops the download.
+Use Python 3.12 on Linux. The default inference path needs a CPU, roughly 235 MiB of local model storage and no API key. The first setup fetches two public, revision-pinned ONNX encoders. A checksum failure stops the download.
 
 ```bash
 git clone https://github.com/karthik-vana/FoodVision-AI.git
@@ -39,7 +40,7 @@ python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install --require-hashes -r requirements.lock
 python -m pip check
-python -m scripts.fetch clip
+python -m scripts.fetch clip siglip
 gunicorn app:app --bind 127.0.0.1:3000 --workers 1 --threads 4 --timeout 90
 ```
 
@@ -48,7 +49,7 @@ Open [localhost on port 3000](http://127.0.0.1:3000/). Try a sample, drop a phot
 ## How it works
 
 1. The browser checks dimensions, lighting and detail, then previews a local object URL. Only analysis sends a photo. The server validates one still JPEG, PNG, WebP or BMP in memory, checks its actual format, applies EXIF orientation and enforces pixel and size limits.
-2. Flask loads and warms verified weights once per process. ONNX Runtime compares the image with frozen text embeddings for 34 dishes, 11 other food categories and 16 non-food categories. The trained classifier reranks the supported dishes without overriding the non-food screen. A weak or conflicting score prompts confirmation. Unrecognized images can be retried or corrected manually.
+2. The default model warms both image encoders once. CLIP and SigLIP 2 score a vocabulary of 34 dishes, 11 other food descriptions and 16 non-food descriptions. A trained classifier reranks the supported dishes. The original networks share the CLIP screen. Their sessions load on first use. On Vercel only, those networks download from an immutable project revision and are verified before loading. Docker bundles them.
 3. The API returns a decision and up to five model scores. Confidence is relative to this vocabulary. Nutrition and manual corrections run in the browser from the same [catalog](data/nutrition.json). The app saves only the theme preference on the device. The server neither stores uploaded files nor sends photos back in responses.
 4. Optional Redis holds signed, short-lived prediction summaries. With Redis disabled or unavailable, the service computes predictions locally. No external inference API or analytics service is required.
 
@@ -69,7 +70,7 @@ curl -fsS -F image=@static/images/classes/pizza.jpg http://127.0.0.1:3000/predic
 python -m scripts.release --smoke-local 3000
 ```
 
-Decisions are `match`, `uncertain`, `unsupported` and `nonfood`. The last two carry no alternatives. API clients upgrading from the original HTML results page must consume JSON and obtain nutrition from /api/foods. Check [limits and errors](docs/operations.md) before integrating.
+Decisions are `match`, `uncertain`, `unsupported` and `nonfood`. The first two display the top result immediately. The last two carry no alternatives. API clients upgrading from the original HTML results page must consume JSON and obtain nutrition from /api/foods. Check [limits and errors](docs/operations.md) before integrating.
 
 ## Verify changes
 
@@ -86,12 +87,13 @@ python -m scripts.load_test --port 3000
 node scripts/vitals.cjs
 ```
 
-See [validation](docs/validation.md) for the independent model comparison, historical reports, licensed image manifest, nutrition rebuild, measurement protocol and known gaps. For local experiments with the three original models, install `requirements-ml.txt`, fetch the weights and set `ENABLED_MODELS=vgg16,custom_cnn,resnet` before starting Gunicorn. These models use substantially more memory. Keep TensorFlow out of the free serverless deployment.
+See [validation](docs/validation.md) for the independent model comparison, historical reports, licensed image manifest, nutrition rebuild, measurement protocol and known gaps. The application ships compact CPU exports of the three original networks. To regenerate them, install `requirements-ml.txt` in an isolated environment, run `python -m scripts.fetch vgg16 resnet custom_cnn`, then run `python -m scripts.export_cnn`. Verify the digests in config.py before publishing. TensorFlow is only used in the original training and historical benchmark tools.
 
 ## Credits
 
 Created by [Karthik Vana](https://github.com/karthik-vana) for the Viharatech EdTech engineering initiative. All rights reserved for the original project. Third-party materials retain their own terms.
 
 - [OpenAI CLIP](https://github.com/openai/CLIP) and [Xenova ONNX conversion](https://huggingface.co/Xenova/clip-vit-base-patch32) under the MIT license. The image encoder downloads separately. The trained classifier is in data/foodvision.npy.
+- [Google SigLIP 2](https://huggingface.co/google/siglip2-base-patch16-224) and the [ONNX conversion](https://huggingface.co/onnx-community/siglip2-base-patch16-224-ONNX) are licensed under Apache 2.0. The text encoder is used offline.
 - USDA FoodData Central, SR Legacy, April 2018. Public-domain reference data. Recipe weights are project assumptions.
 - Local [DM Sans](static/fonts/OFL.txt), [Lora](static/fonts/OFL-Lora.txt) and [Lucide](static/LUCIDE-LICENSE.txt) assets. The hero and some sample illustrations were AI-generated. The evaluation uses separate photographs from Wikimedia Commons. The training and holdout manifests include credits. Gallery credits are linked inside each dish and recorded in its static/gallery folder. The original evaluation manifest links to the Commons source pages.

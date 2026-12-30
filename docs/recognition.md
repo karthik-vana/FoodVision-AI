@@ -1,4 +1,62 @@
-# FoodVision classifier and gallery
+# FoodVision Plus and model comparisons
+
+## What users see
+
+FoodVision Plus is the default. The first supported prediction opens the dish and nutrition panel immediately. The interface flags weak scores and leaves the ranked list and manual corrections available. Non-food and unsupported responses show no dish.
+
+The percentage is the selected model’s relative score. It cannot measure nutritional accuracy or establish the probability of a correct identification on the user’s own photos. The decision rule flags scores below 80%, a lead below 15 percentage points, or disagreement with the screening model or a screening score below 50%.
+
+## Same images, different classifiers
+
+[Machine-readable results](benchmarks/release.json) · [68 photographs](holdout.json) · [Earlier evaluation](evaluation.json) · [Training manifest](training.json)
+
+| Model | First choice, 68 photos | First choice, 64 earlier photos |
+| --- | ---: | ---: |
+| FoodVision Plus | 51 (75.0%) | 53 (82.8%) |
+| FoodVision | 49 (72.1%) | 48 (75.0%) |
+| CLIP | 36 | 44 |
+| ResNet50, retrained | 26 | 22 |
+| VGG16, retrained | 22 | 20 |
+| VGG16 | 21 | 14 |
+| Custom CNN | 9 | 5 |
+| ResNet50 | 2 | 2 |
+
+These are first choices among the 34 supported classes, before rejection. The first set covers all 34 dishes with two photos each. The second covers 26. Both were kept separate from fitting. Both have been used to compare releases and refine screening. This limits what the scores can tell us about new users and new photos.
+
+FoodVision Plus improved macro-F1 from 0.660 to 0.687 on the 68 photos. Ten-bin calibration error fell from 0.109 to 0.089. One of the 14 high-confidence matches was wrong. Of 68 foods, the interface displayed the right food first on 51, displayed a different dish on 16 and declined one. On the 18 non-food controls the default rejected all 18. The other models use CLIP screening alone and missed three of those objects.
+
+On the 340 gallery examples, the default displayed 267 correct first choices and 334 correct dishes among the five alternatives. Kulfi and butter naan each ranked first on only two of their ten examples. Gallery photos are product examples. These results do not establish the accuracy of arbitrary uploads.
+
+## Training and selection
+
+- I used the 510 entries from the earlier training manifest that still matched their SHA-256 pins. The two excluded files are identified in scripts/train_plus.py. The gallery, evaluation photos and user uploads never enter these fits.
+- FoodVision Plus uses a center crop processed by CLIP ViT-B/32 and a resized whole image processed by SigLIP 2. The two frozen encoders produce 512 and 768 normalized features. Each encoder contributes text scores and two regularized visual classifiers. Training fits a nonnegative blend by class-balanced log loss on five folds grouped by photographer. The final linear classifier combines these terms into one matrix. This is training of new classification layers, with no changes to either encoder.
+- Both encoders compare the image to a common list of 61 descriptions. The decision rule uses the average of their similarity scores. An individual non-food winner triggers rejection if the combined score of the 34 foods is below 50%. For another food outside the library, the corresponding cutoff is 20%. I changed the latter cutoff from 50% after finding generic descriptions such as mixed meals could suppress real matches. I also reviewed cases where the empty plate description beat each food while most of the score still belonged to food. These heuristics need validation on new images.
+- The three older networks use compact ONNX graphs derived from the verified H5 files. They retain their original class order and preprocessing. Kernels use per-output 8-bit storage, with floating-point arithmetic. Small differences from TensorFlow are possible.
+- I also retrained the final classification layers on pooled activations and output scores from each frozen network. I kept the original networks available for comparison and added retrained choices only where both evaluation sets improved. VGG16 gained one first choice on the all-class set, though macro-F1 fell from 0.294 to 0.250. The Custom CNN retrain fell from 9 to 4 correct on the 68-image set, despite improving from 5 to 8 on the earlier set.
+
+## Reproduction
+
+Use the README setup. Install the optional ML packages for rebuilding text embeddings or exporting the original checkpoints. These commands fetch public model and image files and verify their hashes. The training and refit commands write to .cache. The default server reads only the reviewed artifacts pinned in the source code.
+
+```bash
+python -m scripts.fetch clip siglip
+OPENBLAS_NUM_THREADS=1 python -m scripts.train_plus
+for name in resnet custom_cnn vgg16
+do
+  OPENBLAS_NUM_THREADS=1 python -m scripts.refit "$name"
+done
+OPENBLAS_NUM_THREADS=1 python -m scripts.release_eval
+```
+
+The offline prompt generator is `python -m scripts.siglip_prompts`. It uses the pinned text encoder and tokenizer. The deployed server only needs the resulting prompt matrix and image encoder. Keep the original manifests intact if a public source changes or becomes unavailable.
+
+---
+
+
+# Historical evaluation at 4ee7196
+
+The following results and confirmation behavior describe the previous build. The current interface opens the top suggestion immediately.
 
 ## What changed
 
