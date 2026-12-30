@@ -50,7 +50,7 @@ test('real multipart upload, serving calculations, sources and corrections', asy
   await expect(page.locator('#quality')).toContainText('detail');
   await page.locator('#analyze').click();
   await expect(page.locator('#dish')).toHaveText('Pizza');
-  await expect(page.locator('#method')).toContainText('confidence');
+  await expect(page.locator('#method')).toContainText('% score');
   await expect(page.locator('#cal')).toHaveText('266');
   await page.locator('#more').click();
   await expect(page.locator('#grams')).toHaveValue('125');
@@ -126,15 +126,52 @@ test('sample runs inference and camera can capture and release', async ({ page, 
   }
 });
 
-test('uncertain sample requires a choice before showing nutrition', async ({ page }) => {
+test('the highest score immediately opens nutrition even for a close call', async ({ page }) => {
   await page.goto('/');
+  await page.route('**/predict', (route) =>
+    route.fulfill({ json: {
+      decision: 'uncertain', model: 'foodvision',
+      alternatives: [{ food: 'masala_dosa', confidence: 0.39 }, { food: 'idli', confidence: 0.38 }],
+    } }),
+  );
   await page.locator('[data-sample=masala_dosa]').click();
-  const first = page.locator('#alternatives button').first();
-  await expect(first).toContainText('Masala Dosa');
-  await expect(page.locator('#nutrition')).toBeHidden();
-  await first.click();
   await expect(page.locator('#dish')).toHaveText('Masala Dosa');
+  await expect(page.locator('#method')).toContainText('39% score');
   await expect(page.locator('#cal')).not.toBeEmpty();
+  await expect(page.locator('#review')).toBeHidden();
+  await page.getByText('Other predictions').click();
+  await page.locator('#options button').nth(1).click();
+  await expect(page.locator('#dish')).toHaveText('Idli');
+});
+
+test('About and all library thumbnails work in a narrow viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto('/about');
+  await expect(page.locator('#about')).toBeVisible();
+  await page.locator('#about summary').nth(1).click();
+  await expect(page.locator('#about')).toContainText('ResNet50');
+  await audit(page);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'About', exact: true }).click();
+  await page.getByRole('button', { name: 'Close About' }).click();
+  await page.getByRole('button', { name: 'Food library' }).click();
+  await expect(page.locator('#foods img')).toHaveCount(34);
+  const images = await page.locator('#foods img').evaluateAll(async (list) => {
+    return Promise.all(list.map(async (image) => {
+      image.loading = 'eager';
+      await image.decode();
+      return image.naturalWidth > 0 && image.src.endsWith('.jpg') && !image.src.includes('%20');
+    }));
+  });
+  expect(images.every(Boolean)).toBe(true);
+  for (const name of ['Hot Dog', 'Crispy Chicken', 'Baked Potato']) {
+    await page.locator('#examplesMode').click();
+    await page.locator('#filter').fill(name);
+    await page.locator('#foods button').click();
+    await expect(page.locator('#tiles img')).toHaveCount(10);
+    await page.locator('#tiles img').evaluateAll((list) => Promise.all(list.map((img) => img.decode())));
+    await page.locator('#backFoods').click();
+  }
 });
 
 test('library photos can be tapped or dragged and analyzed by either model', async ({ page }) => {

@@ -12,9 +12,9 @@
   <link rel="preload" href="/static/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/static/fonts/lora.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/static/images/bowl-small.webp" as="image" media="(max-width: 740px)" fetchpriority="high">
-  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/style.css?v=3">
   <script src="/static/js/theme.js"></script>
-  <script src="/static/js/main.js" defer></script>
+  <script src="/static/js/main.js?v=3" defer></script>
 </head>
 <body data-limit="{{ config.MAX_IMAGE_MB }}">
   <a class="skip" href="#main">Skip to analyzer</a>
@@ -26,6 +26,7 @@
       <a href="/" class="current" aria-current="page">{{ icon('scan-line') }}Analyzer</a>
       <button data-library>{{ icon('book-open') }}Food library</button>
       <button data-help>{{ icon('circle-help') }}How it works</button>
+      <button data-about>About</button>
     </nav>
     <button class="icon-btn" id="theme" aria-label="Switch theme">{{ icon('moon') }}{{ icon('sun') }}</button>
   </div></header>
@@ -73,7 +74,6 @@
             <div class="eyebrow">{{ icon('scan-line') }} PHOTO ANALYSIS</div>
             <h1 tabindex="-1" id="reviewTitle">Ready to scan?</h1>
             <p id="message" role="status"></p>
-            <div id="alternatives"></div>
             <button class="btn solid" id="analyze">{{ icon('sparkles') }}Analyze photo</button>
             <button class="link" id="cancel" hidden>Cancel analysis</button>
             <button class="link" data-library>Choose food manually {{ icon('arrow-right') }}</button>
@@ -122,7 +122,7 @@
 
   <footer class="frame">
     <span>{{ icon('shield-check') }} Photos are processed in memory and never saved by the app.</span>
-    <button data-help>About FoodVision</button>
+    <button data-about>About FoodVision</button>
   </footer>
   <div id="drop" hidden>{{ icon('cloud-upload') }}Drop one photo to scan</div>
   <dialog id="library" aria-labelledby="libTitle">
@@ -155,6 +155,46 @@
     <p>Enter the weight you ate. Estimates use USDA FoodData Central entries and representative recipes. A photo can’t determine weight, hidden ingredients or allergens.</p>
     <p class="muted">Only the theme is saved on this device. The app discards photos after analysis. All samples use the same scanner as uploads. In Food library, choose Try photos to explore ten examples per dish.</p>
     <p>Created by <a href="https://github.com/karthik-vana/FoodVision-AI" target="_blank" rel="noopener">Karthik Vana {{ icon('arrow-up-right') }}</a></p>
+  </dialog>
+  <dialog id="about" aria-labelledby="aboutTitle">
+    <div class="section-head">
+      <h2 id="aboutTitle">About FoodVision</h2>
+      <button class="icon-btn" data-close aria-label="Close About">{{ icon('x') }}</button>
+    </div>
+    <div class="about-intro">
+      <div class="eyebrow">A PROJECT BY KARTHIK VANA</div>
+      <h3>From a food photo to a serving estimate</h3>
+      <p>I built FoodVision to answer two questions. What dish is in the photo? How much energy and nutrition does a serving provide?</p>
+    </div>
+    <h3>How I built it</h3>
+    <details open>
+      <summary>01 &nbsp; Preparing the 34 food classes</summary>
+      <p>I organized the original food photos by dish and kept the same class order across the training scripts, predictions and nutrition catalog. That way, a number produced by the network points to the right dish even when its name has spaces or underscores.</p>
+      <p>The library has ten credited Wikimedia Commons examples per dish. The app sends their pixels through the same scanner as your uploads. It leaves the gallery label out of the prediction.</p>
+    </details>
+    <details>
+      <summary>02 &nbsp; Training the original networks</summary>
+      <p>I used Python, TensorFlow and Keras to compare three approaches. My Custom CNN learns visual patterns from the training photos. VGG16 and ResNet50 reuse features from pretrained networks and learn a classifier for the 34 dishes.</p>
+      <p>All three take 256 × 256 images. VGG16 and the Custom CNN use scaled RGB values. ResNet50 needs its own channel order and mean subtraction. Each model now receives the same input preparation used during training.</p>
+    </details>
+    <details>
+      <summary>03 &nbsp; Improving recognition</summary>
+      <p>I added CLIP to compare images with text descriptions and screen unrelated inputs. I then trained a classifier on 512 additional licensed photographs. I grouped photos by photographer during validation so that work by the same photographer stayed in one fold.</p>
+      <p id="trainingStory">The classifier learns from the visual features of each dish. Grouping similar examples and balancing classes helps keep common dishes from dominating training.</p>
+      <p>The scanner shows the highest-scoring supported dish directly. The percentage describes the model’s score on that image. A similar-looking dish can still rank first. Open Other predictions or Change food to correct it.</p>
+    </details>
+    <details>
+      <summary>04 &nbsp; Calculating nutrition</summary>
+      <p>I matched dishes to USDA FoodData Central entries and built representative recipes for mixed dishes. I put every value on a 100 g basis. For example, 150 g of pizza at 266 kcal per 100 g works out to about 399 kcal.</p>
+      <p>You provide the serving weight. The photo alone cannot reveal the amount of oil, hidden ingredients or allergens. Each result links to the sources and assumptions behind the estimate.</p>
+    </details>
+    <details>
+      <summary>05 &nbsp; Building and testing the app</summary>
+      <p>I connected the camera, uploads and drag-and-drop library to a Flask API. It checks image type and size, runs inference in memory and returns ranked scores. The browser updates nutrients as you change the portion.</p>
+      <p>I tested uploads, model selection and serving calculations with Python and Playwright. GitHub Actions also runs browser and accessibility checks, builds the Docker image and tests concurrent requests. The app supports Vercel and Docker on Hugging Face Spaces.</p>
+    </details>
+    <p class="about-links"><a href="https://github.com/karthik-vana/FoodVision-AI/tree/release/foodvision-reliability" rel="noopener" target="_blank">Source code {{ icon('arrow-up-right') }}</a>
+    <a href="https://github.com/karthik-vana/FoodVision-AI/blob/release/foodvision-reliability/docs/recognition.md" rel="noopener" target="_blank">Model evaluation {{ icon('arrow-up-right') }}</a></p>
   </dialog>
   <dialog id="viewfinder" aria-labelledby="cameraTitle">
     <div class="section-head"><h2 id="cameraTitle">Take a photo</h2><button class="icon-btn" data-close aria-label="Close camera">{{ icon('x') }}</button></div>

@@ -72,7 +72,12 @@ async function ready() {
 
 all('[data-close]').forEach((button) => (button.onclick = () => button.closest('dialog').close()));
 all('[data-help]').forEach((button) => (button.onclick = () => $('help').showModal()));
-if (location.pathname === '/about') $('help').showModal();
+function openAbout() {
+  $('about').showModal();
+  $('about').scrollTop = 0;
+}
+all('[data-about]').forEach((button) => (button.onclick = openAbout));
+if (location.pathname === '/about') openAbout();
 all('[data-library]').forEach(
   (button) =>
     (button.onclick = async () => {
@@ -89,6 +94,10 @@ function renderLibrary() {
     if (!food.name.toLowerCase().includes(query)) continue;
     const button = node('button');
     const img = node('img');
+    img.onerror = () => {
+      img.onerror = null;
+      img.src = '/static/gallery/' + key + '/1.webp';
+    };
     img.src = food.photo;
     img.alt = '';
     img.loading = 'lazy';
@@ -134,7 +143,6 @@ function clearPhoto() {
   $('photo').removeAttribute('src');
   $('quality').className = '';
   $('grams').value = 100;
-  $('alternatives').replaceChildren();
   $('options').replaceChildren();
   $('predictions').open = false;
 }
@@ -262,8 +270,8 @@ function busy(value) {
   $('analyze').disabled = $('model').disabled = value;
   $('review').setAttribute('aria-busy', String(value));
 }
-function choices(target) {
-  const el = $(target);
+function choices() {
+  const el = $('options');
   el.className = 'choices';
   el.replaceChildren();
   for (const item of prediction.alternatives) {
@@ -291,7 +299,6 @@ async function analyze() {
   busy(true);
   $('reviewTitle').textContent = 'Analyzing your photo…';
   $('message').textContent = 'Checking for a supported dish and comparing possible matches.';
-  $('alternatives').replaceChildren();
   $('analyze').textContent = 'Analyzing…';
   try {
     const response = await fetch('/predict', { method: 'POST', body: payload, signal: control.signal });
@@ -299,20 +306,18 @@ async function analyze() {
     if (revision !== version) return;
     if (!response.ok) throw Error(result.error || 'Analysis failed. Please retry.');
     prediction = result;
-    if (result.decision === 'match') {
+    if (result.alternatives.length) {
       const best = result.alternatives[0];
-      showNutrition(best.food, models[result.model] + ' · ' + percent(best.confidence) + ' confidence');
+      const confidence = result.decision === 'uncertain' ? ' · Low confidence' : '';
+      showNutrition(best.food, models[result.model] + ' · ' + percent(best.confidence) + ' score' + confidence);
     } else {
       $('analyze').hidden = true;
-      const uncertain = result.decision === 'uncertain';
-      $('reviewTitle').textContent = uncertain ? 'Which dish is it?' : 'No clear match';
-      $('message').textContent = uncertain
-        ? 'These suggestions have low or conflicting confidence. Confirm a dish to see nutrition.'
-        : (result.decision === 'nonfood'
-            ? 'This may not be food. '
-            : 'This dish may be outside our library. ') +
-          'Try a closer photo of one dish, or choose a food manually.';
-      if (uncertain) choices('alternatives');
+      $('reviewTitle').textContent = 'No clear match';
+      $('message').textContent =
+        (result.decision === 'nonfood'
+          ? 'This may not be food. '
+          : 'This dish may be outside our library. ') +
+        'Try a closer photo of one dish, or choose a food manually.';
       focusHeading('reviewTitle');
     }
   } catch (err) {
@@ -361,7 +366,7 @@ function showNutrition(key, method) {
   updateModelPicker();
   $('dish').textContent = activeFood.name;
   $('predictions').hidden = !prediction?.alternatives.length;
-  if (prediction) choices('options');
+  if (prediction) choices();
   all('#nutrition details').forEach((item) => (item.open = false));
   const ingredients = activeFood.ingredients;
   $('basis').textContent =

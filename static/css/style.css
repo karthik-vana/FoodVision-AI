@@ -1222,3 +1222,51 @@ dl {
     padding: 12px 6px;
   }
 }
+
+#about {
+  max-width: min(640px, 93vw);
+}
+#about .section-head {
+  position: sticky;
+  top: -1px;
+  z-index: 1;
+  background: var(--surface);
+  padding-block: 5px;
+}
+.about-intro {
+  margin-top: 15px;
+  background: var(--tint);
+  border-radius: 16px;
+  padding: 20px;
+}
+.about-intro .eyebrow {
+  color: var(--accent);
+}
+#about .about-intro h3 {
+  margin-top: 10px;
+  font: 600 1.55rem/1.2 Lora, Georgia, serif;
+}
+#about summary {
+  line-height: 1.45;
+}
+.about-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+.about-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent);
+  min-height: 36px;
+}
+@media (max-width: 420px) {
+  nav {
+    gap: 5px;
+    justify-content: space-between;
+  }
+  nav > * {
+    font-size: 0.76rem;
+  }
+}

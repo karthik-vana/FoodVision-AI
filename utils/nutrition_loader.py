@@ -3,14 +3,14 @@
 import json
 import math
 
-from config import FOODS, LABELS, ROOT
+from config import FOODS, ROOT
 
 
 def catalog():
     data = json.loads((ROOT / "data/nutrition.json").read_text())
     if len(set(FOODS)) != 34 or set(FOODS) != set(data):
         raise ValueError("Nutrition keys do not match model classes")
-    for key, label in zip(FOODS, LABELS, strict=True):
+    for key in FOODS:
         values = data[key]["per_100g"]
         if (
             not {"calories_kcal", "carbs_g", "protein_g", "fat_g"} <= values.keys()
@@ -19,5 +19,5 @@ def catalog():
         ):
             raise ValueError(f"Invalid nutrition for {key}")
         data[key]["name"] = key.replace("_", " ").title()
-        data[key]["photo"] = f"/static/images/classes/{label}.jpg"
+        data[key]["photo"] = f"/static/images/classes/{key}.jpg"
     return data
